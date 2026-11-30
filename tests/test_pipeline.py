@@ -243,3 +243,11 @@ def test_teaser_fragment_is_dropped():
     t = ("ThreatBook said it's discontinuing the tool following its abuse by threat actors. "
          "\"The platform has been removed from GitHub,\" ThreatBook said in a")
     assert _whole_sentences(t, 3) == "ThreatBook said it's discontinuing the tool following its abuse by threat actors."
+
+
+def test_article_body_from_container_without_paragraphs():
+    from src.article import _body_text
+    body = "Hackers breached Example Corp and stole data from 2 million customers. " * 10
+    html = f"<html><body><div class='articlebody clear cf' id='articlebody'>{body}<br><br>More facts.</div><div class='sidebar'>Subscribe now</div></body></html>"
+    text = _body_text(html)
+    assert "stole data" in text and "Subscribe" not in text

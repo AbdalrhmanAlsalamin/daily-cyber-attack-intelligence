@@ -49,7 +49,21 @@ def _jsonld_date(html: str) -> str | None:
     return None
 
 
+CONTAINER_RE = re.compile(r"""(?is)<div[^>]+(?:id|class)=["'][^"']*(?:articlebody|post-body|entry-content|article-content|article-body|story-body)[^"']*["'][^>]*>""")
+END_RE = re.compile(r"""(?is)<(?:div|section|aside)[^>]+(?:id|class)=["'][^"']*(?:sidebar|footer|comments|related|share|newsletter|author-box|post-footer)""")
+
+
 def _body_text(html: str) -> str:
+    # 1) a known article container (e.g. The Hacker News' "articlebody", Blogger's "post-body")
+    m = CONTAINER_RE.search(html)
+    if m:
+        rest = html[m.end():]
+        end = END_RE.search(rest)
+        region = rest[: end.start() if end else 60000]
+        text = strip_html(re.sub(r"(?i)<br\s*/?>", "\n", region))
+        if len(text) > 500:
+            return text
+    # 2) <article> paragraphs
     m = re.search(r"(?is)<article\b.*?</article>", html)
     region = m.group(0) if m else html
     paras = re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", region)
