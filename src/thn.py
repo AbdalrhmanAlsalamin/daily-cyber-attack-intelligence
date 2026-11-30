@@ -58,8 +58,14 @@ def _lede(html: str) -> str:
     paras = [strip_html(p) for p in re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", html or "")]
     paras = [p for p in paras if len(p) > 60]
     if not paras:
-        text = strip_html(html)
-        return text[:400]
+        # no <p> markup (Blogger often uses <br>/<div>): the first whole sentences of the text
+        from src.textutil import sentences
+        out = ""
+        for sent in sentences(strip_html(html))[:3]:
+            if len(out) + len(sent) > 600 and out:
+                break
+            out = f"{out} {sent}".strip()
+        return out
     return paras[0]
 
 

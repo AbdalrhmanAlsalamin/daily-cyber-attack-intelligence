@@ -227,3 +227,12 @@ def test_summary_uses_whole_sentences():
     out = extractive("Acme breach", "Acme was breached by hackers. Data of 1M users was stolen.",
                      'Attackers used phishing to steal Acme credentials and then exfiltrated data. "An Acme client configured with full', 300)
     assert out.endswith(".") and '"An Acme' not in out
+
+
+def test_lede_without_paragraph_markup_keeps_whole_sentences():
+    from src.thn import _lede
+    html = ("Researchers disclosed a banking malware that impersonates 182 banks across 56 countries. "
+            "The findings detail a commercial malware offering for remote access and fraud.<br><br>More text follows here. " * 3)
+    lede = _lede(html)
+    assert lede.endswith("fraud.") or lede.endswith("countries.") or lede.endswith("here.")
+    assert "for remote." not in lede
