@@ -1,4 +1,57 @@
 {
- "incidents": {},
- "stories": {}
+ "incidents": {
+  "INC-2c73e7166e65": {
+   "id": "INC-2c73e7166e65",
+   "fingerprint": "2c73e7166e65",
+   "title": "Android Malware Targets 182 Banks and Uses AI to Find Victims With the Most Money",
+   "titles": [
+    "Android Malware Targets 182 Banks and Uses AI to Find Victims With the Most Money"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/11/android-malware-targets-182-banks-and.html"
+   ],
+   "categories": [
+    "Malware / botnet",
+    "Data breach / leak",
+    "Phishing / social engineering"
+   ],
+   "first_reported": "2026-11-30T12:56:32+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "53c93a9854fb"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:56:32+00:00"
+  },
+  "INC-4f9eb64f8f58": {
+   "id": "INC-4f9eb64f8f58",
+   "fingerprint": "4f9eb64f8f58",
+   "title": "Critical Erlang/OTP TLS Flaw Could Let Attackers Impersonate Servers and Intercept Encrypted Traffic",
+   "titles": [
+    "Critical Erlang/OTP TLS Flaw Could Let Attackers Impersonate Servers and Intercept Encrypted Traffic"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/11/critical-erlangotp-tls-flaw-could-let.html"
+   ],
+   "categories": [
+    "Phishing / social engineering",
+    "Attack on critical infrastructure / government"
+   ],
+   "first_reported": "2026-11-30T12:56:32+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "3d5994da4325"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:56:32+00:00"
+  }
+ },
+ "stories": {
+  "3d5994da4325": "INC-4f9eb64f8f58",
+  "53c93a9854fb": "INC-2c73e7166e65"
+ }
 }
