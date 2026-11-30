@@ -202,3 +202,28 @@ def test_summary_does_not_repeat_the_lede(settings):
     for inc in summ["incidents"]:
         first = inc["summary"].split(". ")[0]
         assert inc["summary"].count(first) == 1, inc["summary"]
+
+
+@pytest.mark.parametrize("title,body,ok", [
+    ("Critical Erlang/OTP TLS Flaw Could Let Attackers Impersonate Servers and Intercept Encrypted Traffic",
+     "A critical security flaw has been disclosed in the Erlang/OTP TLS client implementation that an attacker could exploit.", False),
+    ("Critical RubyGems Flaw Could Have Let Any Gem Publisher Run Code on the Registry", "The flaw was fixed.", False),
+    ("ThreatBook Kills Open-Source Version of CyberStrikeAI After Hackers Use It to Automate Attacks",
+     "Threat actors abused the tool to automate attacks against organizations.", True),
+    ("Android Malware Targets 182 Banks and Uses AI to Find Victims With the Most Money",
+     "The banking malware impersonates 182 banks to steal credentials from victims.", True),
+    ("Hackers Exploit Critical Fortinet Flaw to Breach Firewalls", "The flaw has been exploited in the wild.", True),
+])
+def test_thn_live_headlines(title, body, ok):
+    assert classify(title, body, load_settings(ROOT).get("classification"), True).relevant is ok
+
+
+def test_flaw_disclosure_is_not_confirmed_attack():
+    assert status_of("Critical Erlang/OTP TLS Flaw", "A critical security flaw has been disclosed in the Erlang TLS client.") == "Reported"
+
+
+def test_summary_uses_whole_sentences():
+    from src.summarize import extractive
+    out = extractive("Acme breach", "Acme was breached by hackers. Data of 1M users was stolen.",
+                     'Attackers used phishing to steal Acme credentials and then exfiltrated data. "An Acme client configured with full', 300)
+    assert out.endswith(".") and '"An Acme' not in out

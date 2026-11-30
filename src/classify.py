@@ -24,7 +24,7 @@ CATEGORIES: dict[str, str] = {
     "Malware / botnet": r"\bmalware\b|\bbotnet\b|\btrojan\b|\binfostealers?\b|\bstealer\b|\bbackdoor\b|\bspyware\b|\bwiper\b|\brootkit\b|\bloader\b|\bremote access trojan\b|\brat\b|\bcryptominer\b|\bworm\b",
     "Credential theft / account compromise": r"\bcredential (?:stuffing|theft|harvesting)\b|\baccount takeover\b|\bstolen (?:\w+ )?(?:credentials|passwords|cookies|tokens|sessions?|logins?)\b|\b(?:accounts?|passwords?|credentials|tokens|api keys|session cookies)\b.{0,40}\b(?:hijacked|compromised|stolen|leaked|taken over)\b|\bhijacked\b|\bpassword spray(?:ing)?\b|\bsim[- ]swap\w*\b|\b(?:access(?:ed|ing)?|broke into|took over|break into|hijack\w*|compromis\w*)\b.{0,30}\baccounts?\b",
     "Crypto theft": r"\bcrypto(?:currency)? (?:theft|heist|hack|losses|stolen)\b|\b(?:heist|drainer)\b|\bwallets? (?:were |was )?(?:drained|compromised|hacked|emptied)\b|\b(?:drained|stole|stolen) \$?[\d.,]+ ?(?:m|million|b|billion|k)?\b.{0,25}\b(?:crypto|bitcoin|ether|eth|usdt|tokens)\b",
-    "Cyberattack on organisation": r"\bcyber[- ]?attacks?\b|\b(?:was|were|been|got|gets) hacked\b|\bhackers? (?:\w+ )?(?:breach|hit|target|stole|steal|attack|compromis|infiltrat|used|access|gain|broke|penetrat)\w*|\bsecurity incident\b|\bnetwork intrusion\b|\bcyber incident\b",
+    "Cyberattack on organisation": r"\bcyber[- ]?attacks?\b|\b(?:was|were|been|got|gets) hacked\b|\bhackers? (?:\w+ )?(?:breach|hit|target|stole|steal|attack|compromis|infiltrat|use|access|gain|broke|penetrat|abus|weaponi)\w*|\bsecurity incident\b|\bnetwork intrusion\b|\bcyber incident\b",
     "Attack on critical infrastructure / government": r"\bcritical infrastructure\b|\b(?:power grid|water (?:utility|utilities|system|treatment)|pipeline|airport|airline|port|railway|hospital|hospitals|ministry|government|municipal|city of|county|parliament|military|defen[cs]e (?:ministry|contractor)|electric|energy (?:company|firm|sector)|telecom|911)\b.{0,60}\b(?:attack|hack|breach|cyber|ransomware|outage|disrupt)\w*",
 }
 
@@ -42,6 +42,12 @@ VULN_ONLY = re.compile(r"\b(?:vulnerabilit(?:y|ies)|flaw|bug|cve-\d{4}-\d+|patch
 STRONG_EVIDENCE = re.compile(
     r"\b(?:exploited|exploiting|in the wild|actively exploited|under attack|attacks? (?:on|against|target)|hack(?:ed|ers)|breach(?:ed)?|"
     r"stolen|leaked|ransomware|compromised|infected|campaign|victims?|threat actors?|attackers)\b", re.I)
+
+
+# Words saying an attack actually happened (as opposed to "attackers could ...")
+ACTUAL_RE = re.compile(r"\b(?:exploited|exploiting|in the wild|under attack|hacked|breached|compromised|stolen|leaked|infected|"
+                       r"victims?|ransomware|campaign|hijacked|abused|weaponi[sz]ed)\b", re.I)
+HYPOTHETICAL_RE = re.compile(r"\b(?:could|may|might|would|can)(?: have)? (?:let|allow|enable|expose|lead)\b", re.I)
 
 
 @dataclass
@@ -93,9 +99,10 @@ def classify(title: str, body: str, conf: dict, security_outlet: bool = False) -
     blob = f"{t} {lead}"
     if not EVIDENCE.search(blob):
         return Verdict(False, reason="no attack evidence")
-    # Vulnerability disclosures need evidence that an attack actually happened
-    if VULN_ONLY.search(t) and not STRONG_EVIDENCE.search(t) and not re.search(
-            r"\b(?:exploited in the wild|actively exploited|exploited in attacks|under active exploitation|used in attacks)\b", blob, re.I):
+    # Vulnerability disclosures (and "could let attackers ..." stories) need evidence that an attack actually happened
+    exploited = re.search(r"\b(?:exploited in the wild|actively exploited|exploited in attacks|under active exploitation|"
+                          r"used in attacks|exploitation in the wild|has been exploited|have been exploited|being exploited)\b", blob, re.I)
+    if (VULN_ONLY.search(t) and not ACTUAL_RE.search(t) or HYPOTHETICAL_RE.search(t)) and not exploited:
         return Verdict(False, cats, "vulnerability disclosure without evidence of attack")
     # "Zero-day"/"RCE" alone (e.g. a research write-up) is not an attack
     if set(cats) <= {"Zero-day exploitation", "RCE exploitation"} and not STRONG_EVIDENCE.search(blob):
@@ -105,7 +112,7 @@ def classify(title: str, body: str, conf: dict, security_outlet: bool = False) -
 
 CLAIM_RE = re.compile(r"\b(?:claim(?:s|ed|ing)?|alleged(?:ly)?|purported(?:ly)?|reportedly|unverified|leak site|threat actor says|"
                       r"hackers say|could not (?:be )?(?:independently )?verif\w+|has not (?:yet )?confirmed|did not (?:respond|confirm))\b", re.I)
-CONFIRM_RE = re.compile(r"\b(?:confirm(?:ed|s)|acknowledg(?:ed|es)|disclosed (?:in|that)|said in a statement|notif(?:ied|ying) (?:customers|users|affected)|"
+CONFIRM_RE = re.compile(r"\b(?:confirm(?:ed|s)|acknowledg(?:ed|es)|disclosed in (?:a|an|its) (?:filing|statement|notice|notification)|disclosed that (?:it|the company|its)|said in a statement|notif(?:ied|ying) (?:customers|users|affected)|"
                         r"8-k|sec filing|regulatory filing|told (?:customers|employees)|admitted|announced (?:that )?(?:it|the company) (?:was|had been|detected|suffered))\b", re.I)
 
 

@@ -75,23 +75,37 @@ def _score(s: str, idx: int, key_tokens: frozenset[str]) -> float:
     return score
 
 
+def _fits(parts: list[str], extra: str, max_chars: int) -> bool:
+    return len(" ".join(parts + [extra])) <= max_chars
+
+
 def extractive(title: str, description: str, text: str, max_chars: int = 700) -> str:
+    """Whole sentences only: the lede (publisher's opening) + the best sentence on method/impact."""
     key = rare_tokens(title)
     parts: list[str] = []
     desc = (description or "").strip()
     if len(desc) >= 60 and jaccard(title_set(desc), title_set(title)) < 0.8 and not JUNK_RE.search(desc):
-        parts.append(desc if desc.endswith((".", "!", "?")) else desc + ".")
+        for sent in sentences(desc)[:2]:
+            sent = sent if sent.endswith((".", "!", "?", '"', "”")) else sent + "."
+            if parts and not _fits(parts, sent, max_chars):
+                break
+            parts.append(sent)
     sents = sentences(text or "")[:60]
     scored = sorted(((_score(s, i, key), i, s) for i, s in enumerate(sents)), reverse=True)
     chosen: list[tuple[int, str]] = []
     for sc, i, s in scored:
         if sc < 3 or len(chosen) >= (1 if parts else 2):
             break
-        if any(s in p or jaccard(title_set(s), title_set(p)) > 0.6 for p in parts + [c for _, c in chosen]):
+        if s[:1] in "\"“'‘" or not s.endswith((".", "!", '"', "”")):
+            continue   # skip quotations and sentence fragments
+        if any(s in p or p in s or jaccard(title_set(s), title_set(p)) > 0.6 for p in parts + [c for _, c in chosen]):
             continue   # already said (e.g. the sentence is part of the lede)
+        if not _fits(parts + [c for _, c in chosen], s, max_chars):
+            continue
         chosen.append((i, s))
     parts += [s for _, s in sorted(chosen)]
-    return truncate(" ".join(parts), max_chars)
+    out = " ".join(parts)
+    return out if len(out) <= max_chars else truncate(out, max_chars)
 
 
 def _llm(title: str, sources_text: str, conf: dict) -> dict | None:
