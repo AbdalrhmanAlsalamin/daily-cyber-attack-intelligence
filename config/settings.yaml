@@ -99,6 +99,8 @@ classification:
     - '\bhow (?:we|i)\b'                     # first-person research write-ups ("How we got RCE in ...")
     - '\b(?:we|i) (?:found|hacked|broke|got rce|pwned)\b'
     - '\bgo hack yourself\b'
+    - '\[(?:video|audio|pdf|slides)\]'      # talks, papers and slide decks, not incident reports
+    - '\b(?:keynote|conference talk|presentation)\b'
 
 summary:
   # extractive = built from sentences in the article itself (no API key, nothing invented)

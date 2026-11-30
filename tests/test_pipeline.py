@@ -286,3 +286,8 @@ def test_classifier_with_article_body(title, body, outlet, ok):
 ])
 def test_missed_in_live_run_are_now_detected(title):
     assert classify(title, "", load_settings(ROOT).get("classification")).relevant, title
+
+
+def test_talks_and_videos_are_not_incidents():
+    conf = load_settings(ROOT).get("classification")
+    assert not classify("The Death of TTPs – Autonomous Cyber Attacks in the Wild [video]", "", conf).relevant
