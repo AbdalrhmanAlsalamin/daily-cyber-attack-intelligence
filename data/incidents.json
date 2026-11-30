@@ -13,7 +13,8 @@
    "categories": [
     "Malware / botnet",
     "Data breach / leak",
-    "Phishing / social engineering"
+    "Phishing / social engineering",
+    "Credential theft / account compromise"
    ],
    "first_reported": "2026-11-30T12:56:32+00:00",
    "report_dates": [
@@ -23,7 +24,7 @@
     "53c93a9854fb"
    ],
    "updates": 0,
-   "last_reported": "2026-11-30T12:59:58+00:00"
+   "last_reported": "2026-11-30T13:00:55+00:00"
   },
   "INC-4f9eb64f8f58": {
    "id": "INC-4f9eb64f8f58",
@@ -47,7 +48,7 @@
     "3d5994da4325"
    ],
    "updates": 0,
-   "last_reported": "2026-11-30T12:56:32+00:00"
+   "last_reported": "2026-11-30T13:00:55+00:00"
   },
   "INC-cfd4c69d5ea9": {
    "id": "INC-cfd4c69d5ea9",
@@ -60,7 +61,11 @@
     "https://thehackernews.com/2026/11/threatbook-kills-open-source-version-of.html"
    ],
    "categories": [
-    "Cyberattack on organisation"
+    "Cyberattack on organisation",
+    "Data breach / leak",
+    "Cyber espionage / APT",
+    "RCE exploitation",
+    "Malware / botnet"
    ],
    "first_reported": "2026-11-30T12:58:02+00:00",
    "report_dates": [
@@ -70,7 +75,7 @@
     "f4a18e057393"
    ],
    "updates": 0,
-   "last_reported": "2026-11-30T12:59:58+00:00"
+   "last_reported": "2026-11-30T13:00:55+00:00"
   }
  },
  "stories": {
