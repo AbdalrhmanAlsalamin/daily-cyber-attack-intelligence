@@ -1,83 +1,21 @@
-# Daily Cyber Attack Intelligence Monitor — configuration
+# Daily Cyber Attack Intelligence Monitor — configuration (source: The Hacker News, thehackernews.com)
 # Secrets (SMTP, optional ANTHROPIC_API_KEY) come ONLY from environment variables / GitHub Secrets.
 
 timezone: Asia/Amman
 daily_cutoff_local: "08:00"     # each daily report covers [yesterday 08:00, today 08:00) Asia/Amman
 
-hacker_news:
-  api: https://hn.algolia.com/api/v1/search_by_date
-  # full_scan downloads EVERY story posted in the period (about 1,500-2,500 a day) and classifies
-  # each one locally, so coverage does not depend on keyword matching.
-  full_scan: true
-  slice_hours: 3                  # period is fetched in slices; busy slices are split automatically
-  hits_per_page: 100
-  max_pages_per_query: 10
-  # Keyword searches run in addition (safety net); results are merged by story id.
-  queries:
-    - ransomware
-    - cyberattack
-    - cyber attack
-    - hacked
-    - hackers
-    - data breach
-    - breach
-    - data leak
-    - leaked data
-    - stolen data
-    - espionage
-    - APT
-    - state-sponsored
-    - phishing
-    - social engineering
-    - DDoS
-    - supply chain attack
-    - malicious package
-    - zero-day
-    - 0-day
-    - exploited
-    - remote code execution
-    - malware
-    - botnet
-    - infostealer
-    - backdoor
-    - credential stuffing
-    - account takeover
-    - stolen credentials
-    - compromised
-    - extortion
-    - critical infrastructure
-    - intrusion
-
-article:
-  fetch: true
-  timeout_seconds: 20
-  max_fetches: 200                # per run
-  # Stories from these security news outlets are always read in full, even when the
-  # headline itself has no attack keyword (e.g. "Jaguar Land Rover production halted").
-  always_read_domains:
-    - therecord.media
-    - bleepingcomputer.com
-    - securityweek.com
-    - thehackernews.com
-    - krebsonsecurity.com
-    - darkreading.com
-    - cyberscoop.com
-    - databreaches.net
-    - securityaffairs.com
-    - helpnetsecurity.com
-    - infosecurity-magazine.com
-    - scworld.com
-    - cybernews.com
-    - grahamcluley.com
-    - theregister.com
-    - 404media.co
-    - techcrunch.com
-  max_chars: 60000
+source:
+  # The Hacker News (thehackernews.com). The Blogger feed allows date-range queries and returns full
+  # articles with labels; the RSS feed is the fallback and is merged in.
+  site: https://thehackernews.com
+  use_blogger_feed: true
+  rss: https://feeds.feedburner.com/TheHackersNews
+  max_article_fetches: 60          # only for entries that carry a short teaser instead of the article
+  exclude_labels: ["Webinar", "Expert Insights", "Sponsored", "THN Weekly Recap", "Weekly Recap"]
 
 classification:
-  min_points: 0                   # HN points filter (0 = keep everything; coverage matters more than popularity)
   # Titles starting with these are never attack reports
-  exclude_title_prefixes: ["Show HN", "Ask HN", "Tell HN", "Launch HN", "Who is hiring", "Who wants to be hired"]
+  exclude_title_prefixes: ["THN Weekly Recap", "⚡ Weekly Recap", "Weekly Recap", "[Webinar]", "Webinar", "Free Webinar", "THN Recap"]
   exclude_patterns:
     - '\bhow to\b'
     - '\btutorial\b'
@@ -113,54 +51,6 @@ summary:
 dedup:
   title_similarity: 0.5           # Jaccard of title tokens -> same story
   history_days: 45                # incidents remembered for cross-day deduplication
-
-# Outlets preferred as the primary (original / credible) source when several cover one incident.
-credible_domains:
-  - therecord.media
-  - bleepingcomputer.com
-  - krebsonsecurity.com
-  - securityweek.com
-  - reuters.com
-  - apnews.com
-  - bloomberg.com
-  - ft.com
-  - wsj.com
-  - nytimes.com
-  - washingtonpost.com
-  - bbc.co.uk
-  - bbc.com
-  - theguardian.com
-  - techcrunch.com
-  - arstechnica.com
-  - wired.com
-  - theregister.com
-  - cyberscoop.com
-  - darkreading.com
-  - thehackernews.com
-  - databreaches.net
-  - 404media.co
-  - theverge.com
-  - cisa.gov
-  - ncsc.gov.uk
-  - sec.gov
-  - microsoft.com
-  - blog.google
-  - cloud.google.com
-  - mandiant.com
-  - unit42.paloaltonetworks.com
-  - crowdstrike.com
-  - sentinelone.com
-  - welivesecurity.com
-  - securelist.com
-  - blog.talosintelligence.com
-  - checkpoint.com
-  - research.checkpoint.com
-  - proofpoint.com
-  - huntress.com
-  - socket.dev
-  - wiz.io
-  - aikido.dev
-  - stepsecurity.io
 
 email:
   subject: "Daily Cyber Attack Intelligence – {date}"

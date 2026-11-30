@@ -78,8 +78,8 @@ def render_markdown(report_date: date, start: datetime, end: datetime, tz: str, 
         f"- **Report date:** {report_date:%Y-%m-%d}",
         f"- **Collection period:** {_fmt(start, tz)} → {_fmt(end, tz)}",
         f"- **Total unique attacks identified:** {len(incidents)}",
-        f"- **Source:** Hacker News (Algolia API): {stats.get('stories', 0)} stories scanned, {stats.get('relevant', 0)} attack reports, "
-        f"merged into {len(incidents)} unique incidents"
+        f"- **Source:** [The Hacker News](https://thehackernews.com/): {stats.get('stories', 0)} articles published in this period, "
+        f"{stats.get('relevant', 0)} about attacks, merged into {len(incidents)} unique incidents"
         + (f"; {stats.get('repeats_skipped', 0)} previously reported incident(s) without new developments omitted" if stats.get('repeats_skipped') else ""),
         "",
         "Status labels: **Confirmed** = confirmed by the victim, authorities or investigators · "
@@ -87,23 +87,22 @@ def render_markdown(report_date: date, start: datetime, end: datetime, tz: str, 
         "",
     ]
     if not incidents:
-        out += ["_No cyberattacks or security incidents were reported on Hacker News in this period._", ""]
+        out += ["_The Hacker News reported no cyberattacks or security incidents in this period._", ""]
     if incidents:
         out += ["Click an attack to expand its summary and sources.", ""]
     for n, inc in enumerate(incidents, 1):
-        srcs = " · ".join(f"[{_md_escape(s['name'])}]({s['url']})" + (" (primary)" if s.get("primary") and len(inc.sources) > 1 else "")
-                          for s in inc.sources)
-        hn = " · ".join(f"[HN discussion]({u})" for u in inc.hn_links[:3])
+        links = " · ".join(f"[Read the article]({x['url']})" if x.get("primary") or len(inc.sources) == 1 else f"[Related article]({x['url']})"
+                           for x in inc.sources)
         title = html.escape(("Update: " if inc.is_update else "") + _md_escape(inc.title), quote=False)
+        when = (f"Published on The Hacker News: {inc.article_published or 'not stated'} · Incident date: "
+                + (f"“{inc.incident_date}” (as stated in the article)" if inc.incident_date else "not stated in the article"))
         out += [
             f'<details id="{inc.id.lower()}">',
-            f"<summary><b>{n}. Attack:</b> {title} <i>({html.escape(inc.status)})</i></summary>",
+            f"<summary><b>{n}. Attack:</b> {title}</summary>",
             "",
-            f"**Summary:** {summary_cell(inc)}",
+            f"**Summary:** [{inc.status}] {_md_escape(inc.summary)}",
             "",
-            f"**Source:** {srcs}" + (f" · {hn}" if hn else ""),
-            "",
-            f"<sub>Incident ID `{inc.id}` · {', '.join(inc.categories)}</sub>",
+            f"<sub>{when} · {links}</sub>",
             "",
             "</details>",
             "",
@@ -115,7 +114,7 @@ def render_markdown(report_date: date, start: datetime, end: datetime, tz: str, 
 
 
 CSV_FIELDS = ["Incident ID", "Report Date", "Attack", "Summary", "Status", "Article Published", "Incident Date (as stated)",
-              "Attack Type", "Primary Source", "Other Sources", "Hacker News Discussion", "Update To Earlier Incident"]
+              "Attack Type", "Primary Source", "Other Sources", "Update To Earlier Incident"]
 
 
 def render_csv(report_date: date, incidents: list[Incident]) -> str:
@@ -131,7 +130,7 @@ def render_csv(report_date: date, incidents: list[Incident]) -> str:
             "Incident Date (as stated)": inc.incident_date or "Not stated in source",
             "Attack Type": "; ".join(inc.categories), "Primary Source": prim["url"],
             "Other Sources": " ".join(s["url"] for s in inc.sources if s is not prim),
-            "Hacker News Discussion": " ".join(inc.hn_links), "Update To Earlier Incident": "Yes" if inc.is_update else "No",
+            "Update To Earlier Incident": "Yes" if inc.is_update else "No",
         })
     return buf.getvalue()
 
@@ -193,6 +192,7 @@ def build_browse_pages(reports_dir: Path) -> list[Path]:
     written = []
     total = sum(len(_rows(p)) for days in months.values() for p in days.values())
     out = ["# Daily Cyber Attack Intelligence — Reports", "",
+           "Attacks reported by [The Hacker News](https://thehackernews.com/).", "",
            f"{sum(len(d) for d in months.values())} daily report(s) · {total} attacks. "
            "Click a month, then a day, to list its attacks; click an attack to open its summary.", ""]
     for i, mk in enumerate(sorted(months, reverse=True)):

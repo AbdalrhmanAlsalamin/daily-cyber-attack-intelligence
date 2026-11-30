@@ -1,4 +1,4 @@
-"""Fetch the original article linked from a Hacker News story and extract its text and metadata."""
+"""Fetch an article page (used when a feed entry carries only a teaser) and extract its text and metadata."""
 from __future__ import annotations
 
 import json

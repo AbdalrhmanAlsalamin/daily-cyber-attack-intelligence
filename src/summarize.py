@@ -87,8 +87,8 @@ def extractive(title: str, description: str, text: str, max_chars: int = 700) ->
     for sc, i, s in scored:
         if sc < 3 or len(chosen) >= (1 if parts else 2):
             break
-        if any(jaccard(title_set(s), title_set(p)) > 0.6 for p in parts + [c for _, c in chosen]):
-            continue
+        if any(s in p or jaccard(title_set(s), title_set(p)) > 0.6 for p in parts + [c for _, c in chosen]):
+            continue   # already said (e.g. the sentence is part of the lede)
         chosen.append((i, s))
     parts += [s for _, s in sorted(chosen)]
     return truncate(" ".join(parts), max_chars)

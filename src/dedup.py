@@ -129,7 +129,7 @@ class History:
     def __init__(self, path: Path):
         self.path = path
         self.incidents: dict[str, dict] = {}
-        self.stories: dict[str, str] = {}        # HN story id -> incident id
+        self.stories: dict[str, str] = {}        # article id -> incident id
         if path.exists():
             data = json.loads(path.read_text(encoding="utf-8"))
             self.incidents = data.get("incidents", {})

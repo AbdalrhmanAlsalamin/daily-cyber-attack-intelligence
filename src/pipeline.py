@@ -1,4 +1,4 @@
-"""collect → classify → fetch articles → deduplicate → summarise → report → save."""
+"""collect (The Hacker News) → classify → deduplicate → summarise → report → save."""
 from __future__ import annotations
 
 import json
@@ -7,15 +7,14 @@ from datetime import date, datetime, time, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from src import article as article_mod
-from src import hn
+from src import thn
 from src.classify import classify
 from src.dedup import History, Item, cluster, fingerprint
 from src.http_client import HttpClient
 from src.report import Incident, build_browse_pages, next_free_paths, render_csv, render_markdown, validate
 from src.settings import Settings
 from src.summarize import DEV_RE, summarize
-from src.textutil import canonical_url, clean_title, clean_url, domain_matches, host
+from src.textutil import canonical_url, clean_title, clean_url
 
 log = logging.getLogger("cdi.pipeline")
 
@@ -51,17 +50,8 @@ def daily_window(settings: Settings, report_date: date) -> tuple[datetime, datet
     return start.astimezone(timezone.utc), end.astimezone(timezone.utc)
 
 
-def _source_name(it: Item) -> str:
-    if it.article and it.article.ok and it.article.site_name and len(it.article.site_name) <= 40:
-        return it.article.site_name
-    return host(it.link) or "Hacker News"
-
-
-def _pub_date(it: Item) -> str:
-    a = it.article
-    if a and a.ok and a.published:
-        return a.published[:10]
-    return f"not stated (posted to Hacker News {it.story.created_at:%Y-%m-%d})"
+def _pub_date(it: Item, tz: str = "Asia/Amman") -> str:
+    return f"{it.story.created_at.astimezone(ZoneInfo(tz)):%Y-%m-%d}"
 
 
 def run(settings: Settings, start: datetime, end: datetime, report_date: date, force: bool = False,
@@ -75,7 +65,7 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
     md_path, csv_path = next_free_paths(settings.reports_dir, report_date, allow_revision=force)
 
     stage("collect")
-    stories, errors = hn.collect(http, settings.get("hacker_news", {}), start, end)
+    stories, errors = thn.collect(http, settings.get("source", {}), start, end)
     history = History(settings.data_dir / "incidents.json")
     # A forced revision of a date re-evaluates that date's own incidents (they are not "previously reported")
     redo = {k for k, v in history.incidents.items() if force and v.get("report_dates", [None])[0] == report_date.isoformat()}
@@ -83,52 +73,31 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
 
     stage("classify")
     cconf = settings.get("classification", {})
-    min_points = int(cconf.get("min_points", 0))
-    candidates = []
+    skip_labels = {x.lower() for x in settings.get("source.exclude_labels", []) or []}
+    items: list[Item] = []
     already = 0
     for st in stories:
         if st.id in history.stories and st.id not in redo_stories:
             already += 1
             continue
-        if st.points < min_points:
+        if skip_labels & {x.lower() for x in st.labels}:
+            log.info("Skipped (label %s): %s", ", ".join(st.labels), st.title)
             continue
-        security_outlet = bool(st.url) and domain_matches(host(st.url), settings.get("article.always_read_domains", []) or [])
-        v = classify(st.title, st.text, cconf, security_outlet)
-        excluded = v.reason.startswith("excluded")
-        if v.relevant or (st.url and not excluded and (security_outlet or v.reason in ("no attack evidence", "no attack category"))):
-            candidates.append(st)   # the article body may supply the missing evidence/category
-
-    stage("fetch-articles")
-    aconf = settings.get("article", {})
-    budget = int(aconf.get("max_fetches", 80))
-    items: list[Item] = []
-    for st in candidates:
-        art = None
-        if st.url and aconf.get("fetch", True) and budget > 0:
-            budget -= 1
-            art = article_mod.fetch(http, st.url, int(aconf.get("timeout_seconds", 20)), int(aconf.get("max_chars", 60000)))
-            if not art.ok:
-                log.info("Article not retrievable (%s): %s", host(st.url), art.error)
-        body = " ".join(x for x in [st.text, art.description if art and art.ok else "", art.text if art and art.ok else ""] if x)
-        outlet = domain_matches(host(st.url or ""), settings.get("article.always_read_domains", []) or [])
-        v = classify(st.title, body, cconf, outlet)
+        v = classify(st.title, f"{st.lede} {st.text}", cconf, security_outlet=True)
         if not v.relevant:
             log.info("Not an attack report (%s): %s", v.reason, st.title)
             continue
-        titles = [st.title] + ([art.title] if art and art.ok and art.title else [])
-        items.append(Item(story=st, article=art, categories=v.categories, titles=titles))
+        items.append(Item(story=st, article=None, categories=v.categories, titles=[st.title]))
 
     stage("deduplicate")
     sim = float(settings.get("dedup.title_similarity", 0.5))
     groups = cluster(items, sim)
     since = now - timedelta(days=int(settings.get("dedup.history_days", 45)))
-    credible = settings.get("credible_domains", []) or []
     incidents: list[Incident] = []
     repeats = 0
     seen_ids: set[str] = set()
     for grp in groups:
-        grp.sort(key=lambda it: (not domain_matches(host(it.link), credible), not (it.article and it.article.ok),
-                                 it.story.created_at, -it.story.points))
+        grp.sort(key=lambda it: it.story.created_at)       # earliest article = original report
         primary = grp[0]
         cats = list(dict.fromkeys(c for it in grp for c in it.categories))
         all_titles = [t for it in grp for t in it.titles]
@@ -156,25 +125,16 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
         seen_ids.add(inc_id)
 
         stage("summarise")
-        art = primary.article
-        others = " ".join((it.article.description if it.article and it.article.ok else it.story.title) for it in grp[1:4])
-        s = summarize(art.title if art and art.ok and art.title else primary.story.title,
-                      art.description if art and art.ok else "",
-                      (art.text if art and art.ok else "") or primary.story.text, others, settings.get("summary", {}))
+        others = " ".join(it.story.lede for it in grp[1:4])
+        s = summarize(primary.story.title, primary.story.lede, primary.story.text, others, settings.get("summary", {}))
         if not s.is_attack:
             log.info("LLM check: not an actual attack, dropped: %s", primary.story.title)
             continue
-        sources, seen_urls = [], set()
-        for it in grp:
-            c = canonical_url(it.link)
-            if c in seen_urls:
-                continue
-            seen_urls.add(c)
-            sources.append({"name": _source_name(it), "url": clean_url(it.link), "primary": it is primary})
+        sources = [{"name": "The Hacker News", "url": clean_url(it.link), "primary": it is primary} for it in grp]
         incidents.append(Incident(
             id=inc_id, fingerprint=fp, title=clean_title(s.title), summary=s.text, status=s.status, categories=cats,
             article_published=_pub_date(primary), incident_date=s.incident_date, sources=sources,
-            hn_links=[it.story.hn_url for it in grp if it.story.url], is_update=is_update, summary_method=s.method,
+            hn_links=[], is_update=is_update, summary_method=s.method,
             story_ids=[it.story.id for it in grp]))
         stage("deduplicate")
 

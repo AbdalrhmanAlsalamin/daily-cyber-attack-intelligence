@@ -122,13 +122,13 @@ def cmd_notify(a, s) -> int:
                           f"<i>[{html.escape(inc['status'])}]</i> {html.escape(inc['summary'])}<br>"
                           f"<a href='{html.escape(inc['url'])}'>Source</a></li>")
     if not summ["incidents"]:
-        lines.append("No cyberattacks or security incidents were reported on Hacker News in this period.\n")
+        lines.append("The Hacker News reported no cyberattacks or security incidents in this period.\n")
     lines += [f"Markdown report: {link(summ['md'])}", f"CSV report: {link(summ['csv'])}",
               f"All reports: {link(summ.get('index', 'reports/README.md'))}", f"GitHub repository: {repo or 'not available'}"]
     body = (f"<html><body style='font-family:Segoe UI,Arial,sans-serif;color:#222'><h2>{html.escape(subject)}</h2>"
             f"<p><b>Reporting date:</b> {summ['report_date']}<br><b>Collection period:</b> {html.escape(summ['period_text'])}<br>"
             f"<b>Total unique attacks identified:</b> {summ['total']}</p>"
-            + (f"<ol>{''.join(items_html)}</ol>" if items_html else "<p><i>No cyberattacks or security incidents were reported on Hacker News in this period.</i></p>")
+            + (f"<ol>{''.join(items_html)}</ol>" if items_html else "<p><i>The Hacker News reported no cyberattacks or security incidents in this period.</i></p>")
             + f"<p><a href='{link(summ['md'])}'>Markdown report</a> · <a href='{link(summ['csv'])}'>CSV report</a>"
             + f" · <a href='{link(summ.get('index', 'reports/README.md'))}'>All reports</a>"
             + (f" · <a href='{repo}'>GitHub repository</a>" if repo else "") + "</p></body></html>")

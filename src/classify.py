@@ -4,7 +4,7 @@ Rules (deliberately conservative):
 * the story must match at least one ATTACK CATEGORY, and
 * it must contain ATTACK EVIDENCE (something happened: hacked, breached, exploited,
   stolen, leaked, encrypted, disrupted, ...), and
-* it must not be a tutorial / announcement / advert / Show-HN style post, and
+* it must not be a tutorial / announcement / advert / sponsored or webinar post, and
 * a vulnerability disclosure is only kept when there is evidence of exploitation or an attack.
 """
 from __future__ import annotations
@@ -63,7 +63,7 @@ def categories_of(text: str) -> list[str]:
 
 
 def classify(title: str, body: str, conf: dict, security_outlet: bool = False) -> Verdict:
-    """title = story/article title; body = HN text and/or article text (may be empty)."""
+    """title = story/article title; body = article lede and text (may be empty)."""
     t = title or ""
     for pref in conf.get("exclude_title_prefixes", []):
         if t.lower().startswith(pref.lower()):
