@@ -1,0 +1,108 @@
+"""Decide whether a story reports an actual cyberattack / security incident, and which kind.
+
+Rules (deliberately conservative):
+* the story must match at least one ATTACK CATEGORY, and
+* it must contain ATTACK EVIDENCE (something happened: hacked, breached, exploited,
+  stolen, leaked, encrypted, disrupted, ...), and
+* it must not be a tutorial / announcement / advert / Show-HN style post, and
+* a vulnerability disclosure is only kept when there is evidence of exploitation or an attack.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+CATEGORIES: dict[str, str] = {
+    "Ransomware": r"\bransomware\b|\bransom (?:demand|note|payment)\b|\b(?:lockbit|alphv|blackcat|akira|cl0p|clop|qilin|black ?basta|rhysida|medusa|play ransomware|scattered spider|shinyhunters|8base|ransomhub|interlock|safepay|everest|dragonforce)\b|\bdouble extortion\b",
+    "Data breach / leak": r"\bdata breach(?:es)?\b|\bbreach(?:ed)?\b|\b(?:data|records|database|files|documents|emails|source code)\b.{0,40}\b(?:leak(?:ed)?|exposed|stolen|dumped|published|for sale)\b|\b(?:leak(?:ed)?|exposed|stolen|dumped)\b.{0,40}\b(?:data|records|database|files|documents|emails|source code|information)\b|\bdata leak\b",
+    "Cyber espionage / APT": r"\bespionage\b|\bapt ?\d+\b|\bstate[- ](?:sponsored|backed|linked)\b|\bnation[- ]state\b|\b(?:lazarus|kimsuky|andariel|volt typhoon|salt typhoon|silk typhoon|flax typhoon|fancy bear|cozy bear|sandworm|turla|apt28|apt29|apt41|muddywater|charming kitten|oilrig|gamaredon|unc\d+|storm-\d+)\b|\b(?:chinese|russian|north korean|iranian|state) (?:hackers|spies|hacking group|threat actors?)\b|\bspy(?:ing)? campaign\b",
+    "Phishing / social engineering": r"\bphishing\b|\bsmishing\b|\bvishing\b|\bspear-?phishing\b|\bsocial engineering\b|\bbusiness email compromise\b|\bbec scam\b|\bfake (?:login|captcha|recruiter|job|update|support)\b|\bclickfix\b|\bimpersonat\w+\b",
+    "DDoS": r"\bddos\b|\bdenial[- ]of[- ]service\b|\bterabits? per second\b|\btbps\b",
+    "Supply chain attack": r"\bsupply[- ]chain (?:attack|compromise)\b|\bmalicious (?:npm|pypi|package|packages|extension|extensions|update|dependency|crate|gem|images?)\b|\b(?:npm|pypi|vs ?code|chrome|docker hub) (?:package|extension|images?)s?\b.{0,60}\b(?:malware|malicious|compromised|backdoor|hijacked|stealer)\b|\bcompromised (?:package|update|build|maintainer|github action|ci)\b|\bbackdoored\b|\bworm\b.{0,30}\b(?:npm|pypi)\b",
+    "Zero-day exploitation": r"\b(?:zero[- ]?day|0[- ]?day)s?\b",
+    "RCE exploitation": r"\bremote code execution\b|\brce\b",
+    "Malware / botnet": r"\bmalware\b|\bbotnet\b|\btrojan\b|\binfostealers?\b|\bstealer\b|\bbackdoor\b|\bspyware\b|\bwiper\b|\brootkit\b|\bloader\b|\bremote access trojan\b|\brat\b|\bcryptominer\b|\bworm\b",
+    "Credential theft / account compromise": r"\bcredential (?:stuffing|theft|harvesting)\b|\baccount takeover\b|\bstolen (?:credentials|passwords|cookies|tokens|session)\b|\b(?:accounts?|passwords?|credentials|tokens|api keys|session cookies)\b.{0,40}\b(?:hijacked|compromised|stolen|leaked|taken over)\b|\bhijacked\b|\bpassword spray(?:ing)?\b|\bsim[- ]swap\w*\b",
+    "Cyberattack on organisation": r"\bcyber-?attacks?\b|\b(?:was|were|been|got|gets) hacked\b|\bhackers? (?:breach|hit|target|stole|steal|attack|compromis|infiltrat)\w*|\bsecurity incident\b|\bnetwork intrusion\b|\bcyber incident\b",
+    "Attack on critical infrastructure / government": r"\bcritical infrastructure\b|\b(?:power grid|water (?:utility|utilities|system|treatment)|pipeline|airport|airline|port|railway|hospital|hospitals|ministry|government|municipal|city of|county|parliament|military|defen[cs]e (?:ministry|contractor)|electric|energy (?:company|firm|sector)|telecom|911)\b.{0,60}\b(?:attack|hack|breach|cyber|ransomware|outage|disrupt)\w*",
+}
+
+EVIDENCE = re.compile(
+    r"\b(?:cyber-?attacks?|attack(?:ed|s|ers?)?|hack(?:ed|ers?|ing)?|breach(?:ed|es)?|compromis(?:e|ed|es|ing)|steal|stole|stolen|theft|"
+    r"leak(?:ed|s)?|exposed|exploit(?:ed|s|ing|ation)? in the wild|actively exploited|exploited|exploiting|in the wild|"
+    r"encrypt(?:ed|ing)|ransom|extort(?:ion|ed|ing)?|infect(?:ed|ions?|ing)|targets?|targeted|targeting|campaign|intrusion|"
+    r"hijack(?:ed|ing)?|disrupt(?:ed|ion|s)?|knocked offline|outage|taken offline|shut down|impersonat\w+|spoofed|"
+    r"victims?|abus(?:ed|ing)|weaponi[sz]ed|backdoored|trojani[sz]ed|stealing|steals|siphoned|drained|scam(?:med)?)\b",
+    re.I,
+)
+
+# Words that indicate a plain vulnerability disclosure/patch (kept only together with attack evidence beyond these)
+VULN_ONLY = re.compile(r"\b(?:vulnerabilit(?:y|ies)|flaw|bug|cve-\d{4}-\d+|patch(?:es|ed)?|security update|advisory|fix(?:es|ed)?)\b", re.I)
+STRONG_EVIDENCE = re.compile(
+    r"\b(?:exploited|exploiting|in the wild|actively exploited|under attack|attacks? (?:on|against|target)|hack(?:ed|ers)|breach(?:ed)?|"
+    r"stolen|leaked|ransomware|compromised|infected|campaign|victims?|threat actors?|attackers)\b", re.I)
+
+
+@dataclass
+class Verdict:
+    relevant: bool
+    categories: list[str] = field(default_factory=list)
+    reason: str = ""
+
+
+def _compiled():
+    return {k: re.compile(v, re.I) for k, v in CATEGORIES.items()}
+
+
+_CATS = _compiled()
+
+
+def categories_of(text: str) -> list[str]:
+    return [name for name, rx in _CATS.items() if rx.search(text)]
+
+
+def classify(title: str, body: str, conf: dict) -> Verdict:
+    """title = story/article title; body = HN text and/or article text (may be empty)."""
+    t = title or ""
+    for pref in conf.get("exclude_title_prefixes", []):
+        if t.lower().startswith(pref.lower()):
+            return Verdict(False, reason=f"excluded prefix {pref}")
+    for pat in conf.get("exclude_patterns", []):
+        if re.search(pat, t, re.I):
+            return Verdict(False, reason=f"excluded pattern {pat}")
+    title_cats = categories_of(t)
+    title_evidence = bool(EVIDENCE.search(t))
+    if not title_cats and not title_evidence:
+        return Verdict(False, reason="title has no attack signal")
+    lead = (body or "")[:6000]
+    cats = list(dict.fromkeys(title_cats + categories_of(lead)))
+    if not cats:
+        return Verdict(False, reason="no attack category")
+    blob = f"{t} {lead}"
+    if not EVIDENCE.search(blob):
+        return Verdict(False, reason="no attack evidence")
+    # Vulnerability disclosures need evidence that an attack actually happened
+    if VULN_ONLY.search(t) and not STRONG_EVIDENCE.search(t) and not re.search(
+            r"\b(?:exploited in the wild|actively exploited|exploited in attacks|under active exploitation|used in attacks)\b", blob, re.I):
+        return Verdict(False, cats, "vulnerability disclosure without evidence of attack")
+    # "Zero-day"/"RCE" alone (e.g. a research write-up) is not an attack
+    if set(cats) <= {"Zero-day exploitation", "RCE exploitation"} and not STRONG_EVIDENCE.search(blob):
+        return Verdict(False, cats, "zero-day/RCE mention without exploitation")
+    return Verdict(True, cats, "ok")
+
+
+CLAIM_RE = re.compile(r"\b(?:claim(?:s|ed|ing)?|alleged(?:ly)?|purported(?:ly)?|reportedly|unverified|leak site|threat actor says|"
+                      r"hackers say|could not (?:be )?(?:independently )?verif\w+|has not (?:yet )?confirmed|did not (?:respond|confirm))\b", re.I)
+CONFIRM_RE = re.compile(r"\b(?:confirm(?:ed|s)|acknowledg(?:ed|es)|disclosed (?:in|that)|said in a statement|notif(?:ied|ying) (?:customers|users|affected)|"
+                        r"8-k|sec filing|regulatory filing|told (?:customers|employees)|admitted|announced (?:that )?(?:it|the company) (?:was|had been|detected|suffered))\b", re.I)
+
+
+def status_of(title: str, text: str) -> str:
+    """Confirmed (victim/authority confirmed) · Claimed (attacker/unverified claim) · Reported (media report)."""
+    lead = f"{title} {text[:4000]}"
+    positive = re.sub(r"\b(?:not|n't|yet to|declined to|unable to|refused to)\s+(?:\w+\s+)?(?:confirm|acknowledg)\w*", " ", lead, flags=re.I)
+    if CONFIRM_RE.search(positive) and not CLAIM_RE.search(title):
+        return "Confirmed"
+    if CLAIM_RE.search(lead):
+        return "Claimed / unverified"
+    return "Reported"

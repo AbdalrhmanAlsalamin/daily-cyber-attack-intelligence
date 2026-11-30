@@ -1,0 +1,141 @@
+name: Daily Cyber Attack Intelligence
+
+# Every day at 08:00 Asia/Amman.
+# Jordan has used permanent UTC+3 since 2022, so 08:00 Amman = 05:00 UTC.
+# The 04:00 UTC cron only matters if Jordan ever reintroduces UTC+4 summer time;
+# the guard step lets exactly one of the two run per day.
+on:
+  schedule:
+    - cron: "0 5 * * *"
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "daily = [yesterday 08:00, today 08:00) · range = custom period · test-email = SMTP check"
+        type: choice
+        options: [daily, range, test-email]
+        default: daily
+      report_date:
+        description: "daily: report date YYYY-MM-DD (empty = today, Asia/Amman)"
+        required: false
+      start:
+        description: "range: start 'YYYY-MM-DD HH:MM' (Asia/Amman)"
+        required: false
+      end:
+        description: "range: end 'YYYY-MM-DD HH:MM' (Asia/Amman) or 'now'"
+        required: false
+        default: now
+      force:
+        description: "If a report for that date exists, write an extra -revN file (never overwrites)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # the only permission needed: commit reports back to this repository
+
+concurrency:
+  group: daily-cyber-attack-intelligence
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUNBUFFERED: "1"
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_SECURITY: ${{ secrets.SMTP_SECURITY }}
+      SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+      EMAIL_TO: ${{ secrets.EMAIL_TO }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          mkdir -p .run && echo "install-dependencies" > .run/stage
+          pip install -r requirements.txt
+
+      - name: Schedule guard (08:00 Asia/Amman, once per day)
+        id: guard
+        run: python -m src.main schedule-check --cron "${{ github.event.schedule }}" --event "${{ github.event_name }}"
+
+      - name: Tests
+        if: steps.guard.outputs.should_run == 'true' && inputs.mode != 'test-email'
+        run: |
+          echo "tests" > .run/stage
+          python -m pytest -q
+
+      - name: Send test email
+        if: steps.guard.outputs.should_run == 'true' && inputs.mode == 'test-email'
+        run: |
+          echo "email" > .run/stage
+          python -m src.main notify --kind test --strict
+
+      - name: Collect, classify, deduplicate, report
+        if: steps.guard.outputs.should_run == 'true' && inputs.mode != 'test-email'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODE: ${{ inputs.mode || 'daily' }}
+          REPORT_DATE: ${{ inputs.report_date }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          args=(--mode "$MODE")
+          if [ "$MODE" = "daily" ] && [ -n "$REPORT_DATE" ]; then args+=(--date "$REPORT_DATE"); fi
+          if [ "$MODE" = "range" ]; then args+=(--start "$START" --end "${END:-now}"); fi
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          python -m src.main run "${args[@]}"
+
+      - name: Commit and push
+        id: commit
+        if: steps.guard.outputs.should_run == 'true' && inputs.mode != 'test-email'
+        run: |
+          echo "git-commit" > .run/stage
+          git config user.name  "cyber-attack-intel-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports data
+          if git diff --cached --quiet; then echo "::error::Nothing to commit"; exit 1; fi
+          msg=$(python -c "import json;s=json.load(open('.run/summary.json'));print(f\"report: {s['report_date']} — {s['total']} unique attacks ({s['period_text']})\")")
+          git commit -q -m "$msg"
+          for i in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || exit 1
+          done
+          exit 1
+
+      - name: Email report (only after the push succeeded)
+        if: steps.commit.outcome == 'success'
+        env:
+          CDI_COMMIT_SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          echo "email" > .run/stage
+          python -m src.main notify --kind auto
+
+      - name: Email failure notice
+        if: failure()
+        run: |
+          pip install -q -r requirements.txt 2>/dev/null || true
+          python -m src.main notify --kind failure --stage "$(cat .run/stage 2>/dev/null || echo workflow-setup)" || echo "::warning::failure email could not be sent"
+
+      - name: Keep run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ github.run_id }}
+          path: .run/
+          if-no-files-found: ignore
+          retention-days: 14

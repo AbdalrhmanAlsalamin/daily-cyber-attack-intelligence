@@ -1,0 +1,137 @@
+# Daily Cyber Attack Intelligence Monitor — configuration
+# Secrets (SMTP, optional ANTHROPIC_API_KEY) come ONLY from environment variables / GitHub Secrets.
+
+timezone: Asia/Amman
+daily_cutoff_local: "08:00"     # each daily report covers [yesterday 08:00, today 08:00) Asia/Amman
+
+hacker_news:
+  api: https://hn.algolia.com/api/v1/search_by_date
+  hits_per_page: 100
+  max_pages_per_query: 10
+  # Searched separately; results are merged by story id.
+  queries:
+    - ransomware
+    - cyberattack
+    - cyber attack
+    - hacked
+    - hackers
+    - data breach
+    - breach
+    - data leak
+    - leaked data
+    - stolen data
+    - espionage
+    - APT
+    - state-sponsored
+    - phishing
+    - social engineering
+    - DDoS
+    - supply chain attack
+    - malicious package
+    - zero-day
+    - 0-day
+    - exploited
+    - remote code execution
+    - malware
+    - botnet
+    - infostealer
+    - backdoor
+    - credential stuffing
+    - account takeover
+    - stolen credentials
+    - compromised
+    - extortion
+    - critical infrastructure
+    - intrusion
+
+article:
+  fetch: true
+  timeout_seconds: 20
+  max_fetches: 80                 # per run
+  max_chars: 60000
+
+classification:
+  min_points: 0                   # HN points filter (0 = keep everything; coverage matters more than popularity)
+  # Titles starting with these are never attack reports
+  exclude_title_prefixes: ["Show HN", "Ask HN", "Tell HN", "Launch HN", "Who is hiring", "Who wants to be hired"]
+  exclude_patterns:
+    - '\bhow to\b'
+    - '\btutorial\b'
+    - '\bguide to\b'
+    - '\bcheat ?sheet\b'
+    - '\bwebinar\b'
+    - '\bcourse\b'
+    - '\bbest practices\b'
+    - '\bwe(?:''re| are) hiring\b'
+    - '\bintroducing\b'
+    - '\bannouncing\b'
+    - '\bpodcast\b'
+    - '\bsponsored\b'
+    - '\bdeal(?:s)?\b.*\b(?:vpn|antivirus)\b'
+    - '\bctf\b'
+    - '\bwrite-?up\b'
+    - '\bwhitepaper\b'
+    - '\bopinion\b'
+
+summary:
+  # extractive = built from sentences in the article itself (no API key, nothing invented)
+  # llm        = Anthropic API (needs ANTHROPIC_API_KEY); falls back to extractive on any error
+  # auto       = llm when ANTHROPIC_API_KEY is set, otherwise extractive
+  mode: auto
+  llm_model: claude-sonnet-5-5
+  max_chars: 700
+
+dedup:
+  title_similarity: 0.5           # Jaccard of title tokens -> same story
+  history_days: 45                # incidents remembered for cross-day deduplication
+
+# Outlets preferred as the primary (original / credible) source when several cover one incident.
+credible_domains:
+  - therecord.media
+  - bleepingcomputer.com
+  - krebsonsecurity.com
+  - securityweek.com
+  - reuters.com
+  - apnews.com
+  - bloomberg.com
+  - ft.com
+  - wsj.com
+  - nytimes.com
+  - washingtonpost.com
+  - bbc.co.uk
+  - bbc.com
+  - theguardian.com
+  - techcrunch.com
+  - arstechnica.com
+  - wired.com
+  - theregister.com
+  - cyberscoop.com
+  - darkreading.com
+  - thehackernews.com
+  - databreaches.net
+  - 404media.co
+  - theverge.com
+  - cisa.gov
+  - ncsc.gov.uk
+  - sec.gov
+  - microsoft.com
+  - blog.google
+  - cloud.google.com
+  - mandiant.com
+  - unit42.paloaltonetworks.com
+  - crowdstrike.com
+  - sentinelone.com
+  - welivesecurity.com
+  - securelist.com
+  - blog.talosintelligence.com
+  - checkpoint.com
+  - research.checkpoint.com
+  - proofpoint.com
+  - huntress.com
+  - socket.dev
+  - wiz.io
+  - aikido.dev
+  - stepsecurity.io
+
+email:
+  subject: "Daily Cyber Attack Intelligence – {date}"
