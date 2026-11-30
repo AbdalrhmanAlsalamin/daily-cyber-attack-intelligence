@@ -87,6 +87,7 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
         if not v.relevant:
             log.info("Not an attack report (%s): %s", v.reason, st.title)
             continue
+        log.info("Attack report [%s] %s: %s", ", ".join(v.categories), v.reason, st.title)
         items.append(Item(story=st, article=None, categories=v.categories, titles=[st.title]))
 
     stage("deduplicate")

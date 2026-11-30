@@ -69,17 +69,29 @@ def _lede(html: str) -> str:
     return paras[0]
 
 
-def _strip_header(article_text: str, teaser: str) -> str:
-    """Drop the byline / date / labels line in front of the article body, using the feed teaser as anchor."""
+def _strip_header(article_text: str, teaser: str, labels: list[str] | None = None) -> str:
+    """Drop the byline / date / labels line in front of the article body.
+
+    The Hacker News pages start with "<Author>  Nov 30, 2026  Label / Label", where the labels are
+    the same as the feed's categories."""
     import re
-    probe = (teaser or "").strip()[:40]
-    if probe:
-        i = article_text.find(probe)
+    probe = re.sub(r"\s+", " ", (teaser or "")).strip()[:40]
+    text = re.sub(r"[ \t]+", " ", article_text).strip()
+    if len(probe) >= 20:
+        i = text.find(probe)
         if 0 < i < 400:
-            return article_text[i:]
-    # fallback: "<Author>  Nov 30, 2026  Label / Label" prefix
-    m = re.match(r"^.{0,80}?\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}, \d{4}\s+", article_text)
-    return article_text[m.end():] if m else article_text
+            return text[i:]
+    m = re.match(r"^.{0,80}?\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}, \d{4}\s*", text)
+    if m:
+        text = text[m.end():]
+        for n in range(len(labels or []), 0, -1):          # "Network Security / Vulnerability"
+            for combo in (" / ".join((labels or [])[:n]), " / ".join(sorted((labels or [])[:n]))):
+                if combo and text.startswith(combo):
+                    return text[len(combo):].lstrip()
+        m2 = re.match(r"^(?:[A-Z][\w&.()-]*(?: [A-Z][\w&.()-]*)?(?: / |\s+(?=[A-Z][a-z]+ [a-z])))+", text)
+        if m2 and " / " in m2.group(0):
+            return text[m2.end():].lstrip()
+    return text
 
 
 def _whole_sentences(text: str, n: int) -> str:
@@ -168,8 +180,8 @@ def collect(http: HttpClient, conf: dict, start: datetime, end: datetime) -> tup
             budget -= 1
             art = article_mod.fetch(http, p.url)
             if art.ok and len(art.text) > len(p.text):
-                p.text = _strip_header(art.text, p.text)
-                p.lede = _whole_sentences(art.text, 2) or p.lede
+                p.text = _strip_header(art.text, p.text, p.labels)
+                p.lede = _whole_sentences(p.text, 2) or p.lede
                 log.info("Read full article (%d chars): %s", len(art.text), p.url)
             else:
                 log.info("Article page not readable (%s); using the feed teaser: %s", art.error or "short", p.url)

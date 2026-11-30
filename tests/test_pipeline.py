@@ -263,4 +263,4 @@ def test_byline_header_is_removed():
     from src.thn import _strip_header
     art = "Ravie Lakshmanan  Nov 30, 2026 Network Security / Vulnerability A critical security flaw has been disclosed in Erlang."
     assert _strip_header(art, "A critical security flaw has been disclosed").startswith("A critical")
-    assert _strip_header(art, "").startswith("Network Security") is True or _strip_header(art, "").startswith("A critical")
+    assert _strip_header(art, "", ["Network Security", "Vulnerability"]).startswith("A critical")

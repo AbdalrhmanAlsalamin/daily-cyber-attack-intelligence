@@ -102,16 +102,17 @@ def classify(title: str, body: str, conf: dict, security_outlet: bool = False) -
     if not EVIDENCE.search(blob):
         return Verdict(False, reason="no attack evidence")
     # Vulnerability disclosures (and "could let attackers ..." stories) need evidence that an attack actually happened
-    exploited = any(
-        not NEGATED_RE.search(blob[max(0, m.start() - 60):m.start()])
-        for m in re.finditer(r"\b(?:exploited in the wild|actively exploited|exploited in attacks|under active exploitation|"
-                             r"used in attacks|exploitation in the wild|has been exploited|have been exploited|being exploited)\b", blob, re.I))
+    story = f"{t} {lead[:3000]}"          # main story only (pages end with "related articles")
+    hits = [m for m in re.finditer(r"\b(?:exploited in the wild|actively exploited|exploited in attacks|under active exploitation|"
+                             r"used in attacks|exploitation in the wild|has been exploited|have been exploited|being exploited)\b", story, re.I)
+            if not NEGATED_RE.search(story[max(0, m.start() - 80):m.start()])]
+    exploited = bool(hits)
     if (VULN_ONLY.search(t) and not ACTUAL_RE.search(t) or HYPOTHETICAL_RE.search(t)) and not exploited:
         return Verdict(False, cats, "vulnerability disclosure without evidence of attack")
     # "Zero-day"/"RCE" alone (e.g. a research write-up) is not an attack
     if set(cats) <= {"Zero-day exploitation", "RCE exploitation"} and not STRONG_EVIDENCE.search(blob):
         return Verdict(False, cats, "zero-day/RCE mention without exploitation")
-    return Verdict(True, cats, "ok")
+    return Verdict(True, cats, "ok" + (f" (exploitation: …{story[max(0, hits[0].start() - 60):hits[0].end()]}…)" if hits else ""))
 
 
 CLAIM_RE = re.compile(r"\b(?:claim(?:s|ed|ing)?|alleged(?:ly)?|purported(?:ly)?|reportedly|unverified|leak site|threat actor says|"
