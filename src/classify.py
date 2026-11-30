@@ -72,9 +72,12 @@ def classify(title: str, body: str, conf: dict) -> Verdict:
             return Verdict(False, reason=f"excluded pattern {pat}")
     title_cats = categories_of(t)
     title_evidence = bool(EVIDENCE.search(t))
-    if not title_cats and not title_evidence:
-        return Verdict(False, reason="title has no attack signal")
     lead = (body or "")[:6000]
+    if not title_cats and not title_evidence:
+        # Headline without attack words: accept only when the article's opening clearly reports an attack
+        opening = lead[:1500]
+        if not (categories_of(opening) and STRONG_EVIDENCE.search(opening) and EVIDENCE.search(opening)):
+            return Verdict(False, reason="title has no attack signal")
     cats = list(dict.fromkeys(title_cats + categories_of(lead)))
     if not cats:
         return Verdict(False, reason="no attack category")

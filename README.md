@@ -2,15 +2,17 @@
 
 Every day at **08:00 Asia/Amman**, this repository checks Hacker News for reports of real cyberattacks published over the previous 24 hours. It merges duplicate coverage into unique incidents and writes a dated report. Each incident gets only an **Attack** title, a **Summary** and its **source links**. The workflow commits the report and emails it to you once the commit is pushed.
 
-Reports: [`reports/`](reports/), for example `reports/2026/11-November/2026-11-30.md` and `.csv`.
+## 👉 [Browse the reports](reports/README.md)
+
+Open [`reports/README.md`](reports/README.md) and use the drop-downs: click a month to see its days, then a day to list its attacks. Each attack title links to its entry in the daily report, where the attack itself is a drop-down that expands to its summary and sources. Each month folder also has an overview page built from its daily reports.
 
 ## How it works
 
-1. **Collect:** about 30 keyword searches (ransomware, data breach, APT, phishing, DDoS, supply chain attack, zero-day, malware, account takeover and more; see `config/settings.yaml`) against the [Hacker News Algolia API](https://hn.algolia.com/api) `search_by_date` endpoint. Each search is filtered to the collection period and paginated. Results are merged by story id.
+1. **Collect (complete scan):** **every** story posted to Hacker News in the collection period is downloaded from the [Algolia HN API](https://hn.algolia.com/api), usually 1,500–2,500 a day. The period is fetched in 3-hour slices; a slice with more stories than the API returns in one request (1,000) is split automatically, so nothing is cut off. About 30 keyword searches (ransomware, data breach, APT, phishing, DDoS, supply chain attack, zero-day, malware, account takeover and more) run as an extra safety net. Every story is then classified locally, so coverage does not depend on keyword matching.
 2. **Classify:** a story is kept only if it names an attack category **and** contains evidence that an attack actually happened (hacked, breached, stolen, exploited, encrypted, disrupted…). The following are dropped:
    - tutorials, announcements, adverts and Show/Ask HN posts
    - vulnerability disclosures or patches **without** evidence of exploitation or an attack
-3. **Read the source:** the linked article is fetched to confirm the classification and extract the facts. This includes the publisher's own publication date, which is kept separate from the incident date.
+3. **Read the source:** the linked article is fetched to confirm the classification and extract the facts. This includes the publisher's own publication date, which is kept separate from the incident date. Stories from security news outlets (`article.always_read_domains`) are always read in full. That way, headlines without attack words, such as "Jaguar Land Rover halts production", are still caught when the article reports a cyberattack.
 4. **Deduplicate:**
    - **Within a day:** stories are merged into one incident when they share the same link (after removing tracking parameters, `www` and AMP pages), have near-identical titles, or share distinctive names (victim, product, threat group) together with title overlap. Generic words such as "hospital", "ransomware" or country names don't count as distinctive names, so two separate attacks are never merged just because both are "ransomware on a hospital".
    - **Across days:** every reported incident gets a stable identifier (`INC-<fingerprint>`) stored in `data/incidents.json`. An incident that was already reported is left out of later reports, unless new coverage shows a significant development: confirmation, arrests or charges, lawsuits or fines, data published, impact revised, recovery. In that case it appears as **"Update: …"** with the same incident ID.
@@ -26,7 +28,9 @@ Reports: [`reports/`](reports/), for example `reports/2026/11-November/2026-11-3
 ```
 README.md
 config/settings.yaml          search keywords, filters, credible outlets, summary mode, cutoff time
-reports/YYYY/MM-Month/        one Markdown + one CSV per day (never overwritten)
+reports/README.md             start page: drop-down per month → per day → attacks
+reports/YYYY/MM-Month/README.md   month overview, built from that month's daily reports
+reports/YYYY/MM-Month/YYYY-MM-DD.md / .csv   one report per day (never overwritten; a corrected run adds -rev2)
 data/incidents.json           incident identifiers/fingerprints for cross-day deduplication
 data/state.json               last report date / period
 src/                          hn.py · classify.py · article.py · dedup.py · summarize.py · report.py · pipeline.py · main.py

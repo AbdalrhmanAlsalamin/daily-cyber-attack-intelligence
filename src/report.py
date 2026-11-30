@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import calendar
 import csv
+import html
 import io
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -71,6 +73,8 @@ def render_markdown(report_date: date, start: datetime, end: datetime, tz: str, 
     out = [
         f"# Daily Cyber Attack Intelligence – {report_date:%Y-%m-%d}",
         "",
+        "[⬅ All reports](../../README.md) · [Month overview](README.md)",
+        "",
         f"- **Report date:** {report_date:%Y-%m-%d}",
         f"- **Collection period:** {_fmt(start, tz)} → {_fmt(end, tz)}",
         f"- **Total unique attacks identified:** {len(incidents)}",
@@ -84,18 +88,24 @@ def render_markdown(report_date: date, start: datetime, end: datetime, tz: str, 
     ]
     if not incidents:
         out += ["_No cyberattacks or security incidents were reported on Hacker News in this period._", ""]
+    if incidents:
+        out += ["Click an attack to expand its summary and sources.", ""]
     for n, inc in enumerate(incidents, 1):
         srcs = " · ".join(f"[{_md_escape(s['name'])}]({s['url']})" + (" (primary)" if s.get("primary") and len(inc.sources) > 1 else "")
                           for s in inc.sources)
         hn = " · ".join(f"[HN discussion]({u})" for u in inc.hn_links[:3])
+        title = html.escape(("Update: " if inc.is_update else "") + _md_escape(inc.title), quote=False)
         out += [
-            f"## {n}. Attack: {_md_escape(('Update: ' if inc.is_update else '') + inc.title)}",
+            f'<details id="{inc.id.lower()}">',
+            f"<summary><b>{n}. Attack:</b> {title} <i>({html.escape(inc.status)})</i></summary>",
             "",
             f"**Summary:** {summary_cell(inc)}",
             "",
             f"**Source:** {srcs}" + (f" · {hn}" if hn else ""),
             "",
             f"<sub>Incident ID `{inc.id}` · {', '.join(inc.categories)}</sub>",
+            "",
+            "</details>",
             "",
         ]
     errs = stats.get("errors") or []
@@ -138,3 +148,76 @@ def validate(incidents: list[Incident]) -> list[str]:
         if not i.title or not i.summary or not i.sources:
             problems.append(f"{i.id}: missing title, summary or source")
     return problems
+
+
+# ------------------------------------------------------------------ browsing pages
+_REPORT_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:-rev(\d+))?\.csv$")
+
+
+def _latest_reports(reports_dir: Path) -> dict[str, dict[str, Path]]:
+    """{YYYY-MM: {date: csv of the latest revision}}. Earlier revisions stay on disk, untouched."""
+    best: dict[str, tuple[int, Path]] = {}
+    for p in reports_dir.glob("[0-9][0-9][0-9][0-9]/*/*.csv"):
+        m = _REPORT_RE.match(p.name)
+        if not m:
+            continue
+        rev = int(m.group(2) or 1)
+        if m.group(1) not in best or rev > best[m.group(1)][0]:
+            best[m.group(1)] = (rev, p)
+    months: dict[str, dict[str, Path]] = {}
+    for d, (_, p) in best.items():
+        months.setdefault(d[:7], {})[d] = p
+    return months
+
+
+def _rows(csv_path: Path) -> list[dict]:
+    with open(csv_path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _day_block(day: str, csv_path: Path, prefix: str, opened: bool = False) -> str:
+    rows = _rows(csv_path)
+    md_name = csv_path.with_suffix(".md").name
+    revised = " (revised)" if "-rev" in csv_path.stem else ""
+    items = "\n".join(f"{i}. [{html.escape(r['Attack'], quote=False)}]({prefix}{md_name}#{r['Incident ID'].lower()}) "
+                      f"<sub>{html.escape(r['Status'])} · {html.escape(r['Attack Type'].split(';')[0])}</sub>"
+                      for i, r in enumerate(rows, 1)) or "_No attacks reported._"
+    plural = "s" if len(rows) != 1 else ""
+    return (f"<details{' open' if opened else ''}>\n<summary>📅 <b>{day}</b> — {len(rows)} attack{plural}{revised}</summary>\n\n"
+            f"{items}\n\n[Open the full report]({prefix}{md_name}) · [CSV]({prefix}{csv_path.name})\n\n</details>\n")
+
+
+def build_browse_pages(reports_dir: Path) -> list[Path]:
+    """reports/README.md (all months) and reports/YYYY/MM-Month/README.md, built from the daily reports."""
+    months = _latest_reports(reports_dir)
+    written = []
+    total = sum(len(_rows(p)) for days in months.values() for p in days.values())
+    out = ["# Daily Cyber Attack Intelligence — Reports", "",
+           f"{sum(len(d) for d in months.values())} daily report(s) · {total} attacks. "
+           "Click a month, then a day, to list its attacks; click an attack to open its summary.", ""]
+    for i, mk in enumerate(sorted(months, reverse=True)):
+        y, m = int(mk[:4]), int(mk[5:7])
+        days = months[mk]
+        folder = f"{y}/{m:02d}-{calendar.month_name[m]}/"
+        n = sum(len(_rows(p)) for p in days.values())
+        order = sorted(days, reverse=True)
+        blocks = "\n".join(_day_block(d, days[d], folder, opened=(i == 0 and j == 0)) for j, d in enumerate(order))
+        out.append(f"<details{' open' if i == 0 else ''}>\n<summary><b>{calendar.month_name[m]} {y}</b> — "
+                   f"{len(days)} report(s) · {n} attacks</summary>\n\n[Month overview]({folder}README.md)\n\n{blocks}\n</details>\n")
+        types: dict[str, int] = {}
+        for p in days.values():
+            for r in _rows(p):
+                for t in filter(None, (x.strip() for x in r["Attack Type"].split(";"))):
+                    types[t] = types.get(t, 0) + 1
+        type_table = "".join(f"| {t} | {c} |\n" for t, c in sorted(types.items(), key=lambda kv: -kv[1]))
+        month_md = (f"# Cyber attacks — {calendar.month_name[m]} {y}\n\n[⬅ All reports](../../README.md)\n\n"
+                    f"Collected from this month's daily reports: **{len(days)} report(s)**, **{n} attacks**.\n\n"
+                    + (f"| Attack type | Attacks |\n|---|---|\n{type_table}\n" if types else "")
+                    + "\n".join(_day_block(d, days[d], "", opened=(j == 0)) for j, d in enumerate(order)))
+        mp = reports_dir / f"{y}" / f"{m:02d}-{calendar.month_name[m]}" / "README.md"
+        mp.write_text(month_md, encoding="utf-8")
+        written.append(mp)
+    idx = reports_dir / "README.md"
+    idx.write_text("\n".join(out) + "\n", encoding="utf-8")
+    written.append(idx)
+    return written

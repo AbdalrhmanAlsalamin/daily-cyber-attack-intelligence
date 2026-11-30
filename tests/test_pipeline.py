@@ -38,8 +38,9 @@ class FakeHttp:
         if url.startswith(API):
             q = (params or {}).get("query", "").lower()
             lo, hi = [int(x.split(">=")[-1].split("<")[-1]) for x in params["numericFilters"].split(",")]
-            hits = [h for h in self.hits if any(w in h["title"].lower() for w in q.split()) and lo <= h["created_at_i"] < hi]
-            return Resp({"hits": hits, "nbPages": 1}, "application/json")
+            hits = [h for h in self.hits if (not q or any(w in h["title"].lower() for w in q.split())) and lo <= h["created_at_i"] < hi]
+            per = int(params.get("hitsPerPage", 100))
+            return Resp({"hits": hits[:per], "nbHits": len(hits), "nbPages": 1}, "application/json")
         for prefix, body in self.pages.items():
             if url.startswith(prefix):
                 if isinstance(body, Exception):
@@ -231,3 +232,36 @@ def test_hedged_and_account_access():
     assert classify("College Board says hackers likely used AI to access student accounts", "", conf).relevant
     assert status_of("DeepSeek Harness uploads raise concerns over $1M crypto theft",
                      "A suspected key leak was linked to losses. The founder disclosed that ...") == "Reported"
+
+
+def test_full_scan_gets_every_story_even_when_slices_are_busy():
+    from src import hn
+
+    class Capped(FakeHttp):            # Algolia returns at most 3 hits per request in this fake
+        def get(self, url, params=None, **kw):
+            r = super().get(url, params, **kw)
+            body = r.json()
+            return Resp({"hits": body["hits"][:3], "nbHits": body["nbHits"], "nbPages": 1}, "application/json")
+
+    t = int(datetime(2026, 11, 29, 6, 0, tzinfo=timezone.utc).timestamp())
+    hits = [hit(100 + i, f"Unrelated story number {i}", f"https://example.com/{i}", t + i * 900) for i in range(10)]
+    stories, errors = hn.collect(Capped(hits, {}), {"full_scan": True, "slice_hours": 3, "queries": []},
+                                 datetime(2026, 11, 29, 5, 0, tzinfo=timezone.utc), datetime(2026, 11, 29, 9, 0, tzinfo=timezone.utc))
+    assert len(stories) == 10 and not errors
+
+
+def test_headline_without_attack_words_from_security_outlet(settings):
+    t = int(datetime(2026, 11, 29, 9, 0, tzinfo=timezone.utc).timestamp())
+    hits = [hit(41, "Jaguar Land Rover halts production at UK plants", "https://therecord.media/jlr-production-halt", t)]
+    pages = {"https://therecord.media/jlr-production-halt": page(
+        "Jaguar Land Rover halts production at UK plants", "JLR shut down its systems after a cyberattack.",
+        ["Jaguar Land Rover said a cyberattack forced it to shut down IT systems, and hackers claimed they stole data."], site="The Record")}
+    summ = run(settings, parse_local("2026-11-29 08:00", "Asia/Amman"), parse_local("2026-11-30 08:00", "Asia/Amman"),
+               date(2026, 11, 30), http=FakeHttp(hits, pages))
+    assert summ["total"] == 1
+    idx = (settings.reports_dir / "README.md").read_text()
+    month = (settings.reports_dir / "2026" / "11-November" / "README.md").read_text()
+    day = (settings.root / summ["md"]).read_text()
+    assert "<details open>\n<summary><b>November 2026</b>" in idx and "Jaguar Land Rover" in idx
+    assert "(2026-11-30.md#inc-" in month
+    assert '<details id="inc-' in day and "<summary><b>1. Attack:</b> Jaguar Land Rover" in day

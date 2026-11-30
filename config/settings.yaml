@@ -6,9 +6,13 @@ daily_cutoff_local: "08:00"     # each daily report covers [yesterday 08:00, tod
 
 hacker_news:
   api: https://hn.algolia.com/api/v1/search_by_date
+  # full_scan downloads EVERY story posted in the period (about 1,500-2,500 a day) and classifies
+  # each one locally, so coverage does not depend on keyword matching.
+  full_scan: true
+  slice_hours: 3                  # period is fetched in slices; busy slices are split automatically
   hits_per_page: 100
   max_pages_per_query: 10
-  # Searched separately; results are merged by story id.
+  # Keyword searches run in addition (safety net); results are merged by story id.
   queries:
     - ransomware
     - cyberattack
@@ -47,7 +51,27 @@ hacker_news:
 article:
   fetch: true
   timeout_seconds: 20
-  max_fetches: 80                 # per run
+  max_fetches: 200                # per run
+  # Stories from these security news outlets are always read in full, even when the
+  # headline itself has no attack keyword (e.g. "Jaguar Land Rover production halted").
+  always_read_domains:
+    - therecord.media
+    - bleepingcomputer.com
+    - securityweek.com
+    - thehackernews.com
+    - krebsonsecurity.com
+    - darkreading.com
+    - cyberscoop.com
+    - databreaches.net
+    - securityaffairs.com
+    - helpnetsecurity.com
+    - infosecurity-magazine.com
+    - scworld.com
+    - cybernews.com
+    - grahamcluley.com
+    - theregister.com
+    - 404media.co
+    - techcrunch.com
   max_chars: 60000
 
 classification:

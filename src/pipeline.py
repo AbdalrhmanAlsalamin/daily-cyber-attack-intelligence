@@ -12,7 +12,7 @@ from src import hn
 from src.classify import classify
 from src.dedup import History, Item, cluster, fingerprint
 from src.http_client import HttpClient
-from src.report import Incident, next_free_paths, render_csv, render_markdown, validate
+from src.report import Incident, build_browse_pages, next_free_paths, render_csv, render_markdown, validate
 from src.settings import Settings
 from src.summarize import DEV_RE, summarize
 from src.textutil import canonical_url, clean_title, clean_url, domain_matches, host
@@ -93,8 +93,10 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
         if st.points < min_points:
             continue
         v = classify(st.title, st.text, cconf)
-        if v.relevant or (v.reason in ("no attack evidence", "no attack category") and st.url):
-            candidates.append(st)   # body may supply the missing evidence/category
+        security_outlet = bool(st.url) and domain_matches(host(st.url), settings.get("article.always_read_domains", []) or [])
+        excluded = v.reason.startswith("excluded")
+        if v.relevant or (st.url and not excluded and (security_outlet or v.reason in ("no attack evidence", "no attack category"))):
+            candidates.append(st)   # the article body may supply the missing evidence/category
 
     stage("fetch-articles")
     aconf = settings.get("article", {})
@@ -186,6 +188,7 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
     md_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.write_text(render_markdown(report_date, start, end, settings.tz, incidents, stats), encoding="utf-8")
     csv_path.write_text(render_csv(report_date, incidents), encoding="utf-8")
+    build_browse_pages(settings.reports_dir)
 
     stage("save-history")
     for inc in incidents:
@@ -204,6 +207,7 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
         "report_date": report_date.isoformat(), "period_start": start.isoformat(), "period_end": end.isoformat(),
         "period_text": f"{start.astimezone(ZoneInfo(settings.tz)):%Y-%m-%d %H:%M} → {end.astimezone(ZoneInfo(settings.tz)):%Y-%m-%d %H:%M} {settings.tz}",
         "md": str(md_path.relative_to(settings.root)), "csv": str(csv_path.relative_to(settings.root)),
+        "index": "reports/README.md",
         "total": len(incidents), "stats": stats,
         "incidents": [{"id": i.id, "title": ("Update: " if i.is_update else "") + i.title, "summary": i.summary,
                        "status": i.status, "url": i.sources[0]["url"]} for i in incidents],
