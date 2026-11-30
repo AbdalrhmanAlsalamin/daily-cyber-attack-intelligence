@@ -1,62 +1,5 @@
 {
  "incidents": {
-  "INC-08e31ca9b6d4": {
-   "id": "INC-08e31ca9b6d4",
-   "fingerprint": "08e31ca9b6d4",
-   "title": "Jailbroken Hermes Agent Using DeepSeek Model Enables Nine-Day European Data-Theft Spree",
-   "titles": [
-    "Jailbroken Hermes Agent Using DeepSeek Model Enables European Data-Theft Spree",
-    "Jailbroken Hermes Agent Using DeepSeek Model Enables Nine-Day European Data-Theft Spree"
-   ],
-   "urls": [
-    "https://epyhia.com/jailbroken-hermes-agent-using-deepseek-model-enables-nine-day-european"
-   ],
-   "categories": [
-    "Ransomware",
-    "Data breach / leak",
-    "Phishing / social engineering",
-    "Zero-day exploitation",
-    "Malware / botnet"
-   ],
-   "first_reported": "2026-11-30T12:28:25+00:00",
-   "report_dates": [
-    "2026-11-30"
-   ],
-   "story_ids": [
-    "50688085"
-   ],
-   "updates": 0,
-   "last_reported": "2026-11-30T12:28:25+00:00"
-  },
-  "INC-18129bdad2cb": {
-   "id": "INC-18129bdad2cb",
-   "fingerprint": "18129bdad2cb",
-   "title": "DWP deploys 600 extra staff with services still offline after cyber attack",
-   "titles": [
-    "UK DWP(Welfare and Pensions) services offline after cyber attack",
-    "DWP deploys 600 extra staff with services still offline after cyber attack",
-    "Senior UK minister warns of risk of more cyber-attacks amid welfare hack fallout"
-   ],
-   "urls": [
-    "https://bbc.co.uk/news/articles/cxvg275y9de8o",
-    "https://theguardian.com/technology/2026/nov/29/uk-cyber-attack-risk-other-departments-dwp-hack"
-   ],
-   "categories": [
-    "Data breach / leak",
-    "Cyberattack on organisation",
-    "Attack on critical infrastructure / government"
-   ],
-   "first_reported": "2026-11-30T12:01:19+00:00",
-   "report_dates": [
-    "2026-11-30"
-   ],
-   "story_ids": [
-    "50691265",
-    "50687074"
-   ],
-   "updates": 0,
-   "last_reported": "2026-11-30T12:28:25+00:00"
-  },
   "INC-45cc60d1273c": {
    "id": "INC-45cc60d1273c",
    "fingerprint": "45cc60d1273c",
@@ -81,30 +24,6 @@
    ],
    "updates": 0,
    "last_reported": "2026-11-30T12:35:07+00:00"
-  },
-  "INC-4e0a89af93f4": {
-   "id": "INC-4e0a89af93f4",
-   "fingerprint": "4e0a89af93f4",
-   "title": "ARTEX, go hack yourself: How we got RCE in ARTEX",
-   "titles": [
-    "How We Got RCE in Artex",
-    "ARTEX, go hack yourself: How we got RCE in ARTEX | Baldur Security"
-   ],
-   "urls": [
-    "https://baldur.dk/blog/artex-go-hack-yourself"
-   ],
-   "categories": [
-    "RCE exploitation"
-   ],
-   "first_reported": "2026-11-30T12:28:25+00:00",
-   "report_dates": [
-    "2026-11-30"
-   ],
-   "story_ids": [
-    "50696621"
-   ],
-   "updates": 0,
-   "last_reported": "2026-11-30T12:28:25+00:00"
   },
   "INC-4ed3d84d350f": {
    "id": "INC-4ed3d84d350f",
@@ -159,29 +78,6 @@
    "updates": 0,
    "last_reported": "2026-11-30T12:35:07+00:00"
   },
-  "INC-5a56f6860787": {
-   "id": "INC-5a56f6860787",
-   "fingerprint": "5a56f6860787",
-   "title": "Senior UK minister warns of risk of more cyber-attacks amid welfare hack fallout",
-   "titles": [
-    "Senior UK minister warns of risk of more cyber-attacks amid welfare hack fallout"
-   ],
-   "urls": [
-    "https://theguardian.com/technology/2026/nov/29/uk-cyber-attack-risk-other-departments-dwp-hack"
-   ],
-   "categories": [
-    "Cyberattack on organisation"
-   ],
-   "first_reported": "2026-11-30T12:01:19+00:00",
-   "report_dates": [
-    "2026-11-30"
-   ],
-   "story_ids": [
-    "50687074"
-   ],
-   "updates": 0,
-   "last_reported": "2026-11-30T12:30:48+00:00"
-  },
   "INC-67d4646dd235": {
    "id": "INC-67d4646dd235",
    "fingerprint": "67d4646dd235",
@@ -207,56 +103,6 @@
    ],
    "updates": 0,
    "last_reported": "2026-11-30T12:35:07+00:00"
-  },
-  "INC-68db82cccd46": {
-   "id": "INC-68db82cccd46",
-   "fingerprint": "68db82cccd46",
-   "title": "Türkiye nabs 4 suspected of hijacking X accounts of US officials, Trump Cabinet members",
-   "titles": [
-    "Türkiye nabs 4 suspected of hijacking X accounts of US officials",
-    "Türkiye nabs 4 suspected of hijacking X accounts of US officials, Trump Cabinet members - Türkiye Today"
-   ],
-   "urls": [
-    "https://turkiyetoday.com/nation/turkiye-nabs-4-suspected-of-hijacking-x-accounts-of-us-officials-trump-cabinet-member-3233373"
-   ],
-   "categories": [
-    "Data breach / leak",
-    "Credential theft / account compromise",
-    "Cyberattack on organisation",
-    "Attack on critical infrastructure / government"
-   ],
-   "first_reported": "2026-11-30T12:28:25+00:00",
-   "report_dates": [
-    "2026-11-30"
-   ],
-   "story_ids": [
-    "50687916"
-   ],
-   "updates": 0,
-   "last_reported": "2026-11-30T12:28:25+00:00"
-  },
-  "INC-6accf9b37c19": {
-   "id": "INC-6accf9b37c19",
-   "fingerprint": "6accf9b37c19",
-   "title": "DeepSeek Harness default data uploads raise concerns over $1M crypto theft",
-   "titles": [
-    "DeepSeek Harness default data uploads raise concerns over $1M crypto theft"
-   ],
-   "urls": [
-    "https://crypto.news/deepseek-harness-private-key-leak-crypto-theft"
-   ],
-   "categories": [
-    "Data breach / leak"
-   ],
-   "first_reported": "2026-11-30T12:01:19+00:00",
-   "report_dates": [
-    "2026-11-30"
-   ],
-   "story_ids": [
-    "50696846"
-   ],
-   "updates": 0,
-   "last_reported": "2026-11-30T12:28:25+00:00"
   },
   "INC-6e95ec609d45": {
    "id": "INC-6e95ec609d45",
@@ -337,30 +183,6 @@
    "updates": 0,
    "last_reported": "2026-11-30T12:35:07+00:00"
   },
-  "INC-83d449ac35f0": {
-   "id": "INC-83d449ac35f0",
-   "fingerprint": "83d449ac35f0",
-   "title": "Attack policy selection can make monitor evaluations misleading",
-   "titles": [
-    "Attack policy selection can make monitor evaluations misleading",
-    "Attack policy selection can make monitor evaluations misleading | AISI Work"
-   ],
-   "urls": [
-    "https://aisi.gov.uk/blog/attack-policy-selection-can-make-monitor-evaluations-misleading"
-   ],
-   "categories": [
-    "Supply chain attack"
-   ],
-   "first_reported": "2026-11-30T12:28:25+00:00",
-   "report_dates": [
-    "2026-11-30"
-   ],
-   "story_ids": [
-    "50688809"
-   ],
-   "updates": 0,
-   "last_reported": "2026-11-30T12:28:25+00:00"
-  },
   "INC-c5f557056293": {
    "id": "INC-c5f557056293",
    "fingerprint": "c5f557056293",
@@ -390,29 +212,6 @@
    "updates": 0,
    "last_reported": "2026-11-30T12:35:07+00:00"
   },
-  "INC-e4d4689113e9": {
-   "id": "INC-e4d4689113e9",
-   "fingerprint": "e4d4689113e9",
-   "title": "The Death of TTPs – Autonomous Cyber Attacks in the Wild [video]",
-   "titles": [
-    "The Death of TTPs – Autonomous Cyber Attacks in the Wild [video]"
-   ],
-   "urls": [
-    "https://youtube.com/watch?v=7q7CSxntccw"
-   ],
-   "categories": [
-    "Cyberattack on organisation"
-   ],
-   "first_reported": "2026-11-30T12:33:20+00:00",
-   "report_dates": [
-    "2026-11-30"
-   ],
-   "story_ids": [
-    "50686293"
-   ],
-   "updates": 0,
-   "last_reported": "2026-11-30T12:33:20+00:00"
-  },
   "INC-eced35b602b2": {
    "id": "INC-eced35b602b2",
    "fingerprint": "eced35b602b2",
@@ -436,30 +235,6 @@
    ],
    "updates": 0,
    "last_reported": "2026-11-30T12:35:07+00:00"
-  },
-  "INC-f373901e19d6": {
-   "id": "INC-f373901e19d6",
-   "fingerprint": "f373901e19d6",
-   "title": "Bel-0 never sees your prompt. It still knows the answer.",
-   "titles": [
-    "Homomorphic Encrypted LLM",
-    "Bel-0 never sees your prompt. It still knows the answer."
-   ],
-   "urls": [
-    "https://belfortlabs.com/blog/bel-0"
-   ],
-   "categories": [
-    "Data breach / leak"
-   ],
-   "first_reported": "2026-11-30T12:28:25+00:00",
-   "report_dates": [
-    "2026-11-30"
-   ],
-   "story_ids": [
-    "50698248"
-   ],
-   "updates": 0,
-   "last_reported": "2026-11-30T12:28:25+00:00"
   },
   "INC-fa5185213c01": {
    "id": "INC-fa5185213c01",
@@ -490,18 +265,14 @@
  },
  "stories": {
   "50685816": "INC-4f142d2b79ac",
-  "50686293": "INC-e4d4689113e9",
   "50687074": "INC-c5f557056293",
   "50687916": "INC-7a4f7d4f18ad",
   "50688085": "INC-4ed3d84d350f",
-  "50688809": "INC-83d449ac35f0",
   "50690043": "INC-67d4646dd235",
   "50691010": "INC-eced35b602b2",
   "50691265": "INC-c5f557056293",
   "50695432": "INC-fa5185213c01",
-  "50696621": "INC-4e0a89af93f4",
   "50696846": "INC-6e95ec609d45",
-  "50698248": "INC-f373901e19d6",
   "50698719": "INC-45cc60d1273c",
   "50698776": "INC-76064c28835c"
  }
