@@ -1,0 +1,134 @@
+{
+ "incidents": {
+  "INC-18129bdad2cb": {
+   "id": "INC-18129bdad2cb",
+   "fingerprint": "18129bdad2cb",
+   "title": "DWP deploys 600 extra staff with services still offline after cyber attack",
+   "titles": [
+    "UK DWP(Welfare and Pensions) services offline after cyber attack",
+    "DWP deploys 600 extra staff with services still offline after cyber attack"
+   ],
+   "urls": [
+    "https://bbc.co.uk/news/articles/cxvg275y9de8o"
+   ],
+   "categories": [
+    "Data breach / leak",
+    "Cyberattack on organisation",
+    "Attack on critical infrastructure / government"
+   ],
+   "first_reported": "2026-11-30T12:01:19+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50691265"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:01:19+00:00"
+  },
+  "INC-45cc60d1273c": {
+   "id": "INC-45cc60d1273c",
+   "fingerprint": "45cc60d1273c",
+   "title": "Hackers attack and penetrate Air Force’s computing platform",
+   "titles": [
+    "Hackers attack and penetrate Air Force's computing platform",
+    "Hackers attack and penetrate Air Force’s computing platform"
+   ],
+   "urls": [
+    "https://nbcnews.com/news/us-news/hackers-attack-penetrate-air-forces-computing-platform-rcna611559"
+   ],
+   "categories": [
+    "Cyberattack on organisation",
+    "Data breach / leak"
+   ],
+   "first_reported": "2026-11-30T12:01:19+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50698719"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:01:19+00:00"
+  },
+  "INC-5a56f6860787": {
+   "id": "INC-5a56f6860787",
+   "fingerprint": "5a56f6860787",
+   "title": "Senior UK minister warns of risk of more cyber-attacks amid welfare hack fallout",
+   "titles": [
+    "Senior UK minister warns of risk of more cyber-attacks amid welfare hack fallout"
+   ],
+   "urls": [
+    "https://theguardian.com/technology/2026/nov/29/uk-cyber-attack-risk-other-departments-dwp-hack"
+   ],
+   "categories": [
+    "Cyberattack on organisation"
+   ],
+   "first_reported": "2026-11-30T12:01:19+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50687074"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:01:19+00:00"
+  },
+  "INC-6accf9b37c19": {
+   "id": "INC-6accf9b37c19",
+   "fingerprint": "6accf9b37c19",
+   "title": "DeepSeek Harness default data uploads raise concerns over $1M crypto theft",
+   "titles": [
+    "DeepSeek Harness default data uploads raise concerns over $1M crypto theft"
+   ],
+   "urls": [
+    "https://crypto.news/deepseek-harness-private-key-leak-crypto-theft"
+   ],
+   "categories": [
+    "Data breach / leak"
+   ],
+   "first_reported": "2026-11-30T12:01:19+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50696846"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:01:19+00:00"
+  },
+  "INC-fa5185213c01": {
+   "id": "INC-fa5185213c01",
+   "fingerprint": "fa5185213c01",
+   "title": "New Balance Japan suffers breach exposing 3.7 million customer records",
+   "titles": [
+    "New Balance Japan suffers breach exposing 3.7M customer records",
+    "New Balance Japan suffers breach exposing 3.7 million customer records"
+   ],
+   "urls": [
+    "https://bleepingcomputer.com/news/security/new-balance-japan-suffers-breach-exposing-37-million-customer-records"
+   ],
+   "categories": [
+    "Data breach / leak",
+    "Phishing / social engineering",
+    "Cyberattack on organisation"
+   ],
+   "first_reported": "2026-11-30T12:01:19+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50695432"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:01:19+00:00"
+  }
+ },
+ "stories": {
+  "50687074": "INC-5a56f6860787",
+  "50691265": "INC-18129bdad2cb",
+  "50695432": "INC-fa5185213c01",
+  "50696846": "INC-6accf9b37c19",
+  "50698719": "INC-45cc60d1273c"
+ }
+}
