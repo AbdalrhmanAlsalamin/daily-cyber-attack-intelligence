@@ -22,7 +22,7 @@ CATEGORIES: dict[str, str] = {
     "Zero-day exploitation": r"\b(?:zero[- ]?day|0[- ]?day)s?\b",
     "RCE exploitation": r"\bremote code execution\b|\brce\b",
     "Malware / botnet": r"\bmalware\b|\bbotnet\b|\btrojan\b|\binfostealers?\b|\bstealer\b|\bbackdoor\b|\bspyware\b|\bwiper\b|\brootkit\b|\bloader\b|\bremote access trojan\b|\brat\b|\bcryptominer\b|\bworm\b",
-    "Credential theft / account compromise": r"\bcredential (?:stuffing|theft|harvesting)\b|\baccount takeover\b|\bstolen (?:credentials|passwords|cookies|tokens|session)\b|\b(?:accounts?|passwords?|credentials|tokens|api keys|session cookies)\b.{0,40}\b(?:hijacked|compromised|stolen|leaked|taken over)\b|\bhijacked\b|\bpassword spray(?:ing)?\b|\bsim[- ]swap\w*\b|\b(?:access(?:ed)?|broke into|took over|break into|hijack(?:ed)?)\b.{0,30}\baccounts?\b",
+    "Credential theft / account compromise": r"\bcredential (?:stuffing|theft|harvesting)\b|\baccount takeover\b|\bstolen (?:\w+ )?(?:credentials|passwords|cookies|tokens|sessions?|logins?)\b|\b(?:accounts?|passwords?|credentials|tokens|api keys|session cookies)\b.{0,40}\b(?:hijacked|compromised|stolen|leaked|taken over)\b|\bhijacked\b|\bpassword spray(?:ing)?\b|\bsim[- ]swap\w*\b|\b(?:access(?:ed)?|broke into|took over|break into|hijack(?:ed)?)\b.{0,30}\baccounts?\b",
     "Cyberattack on organisation": r"\bcyber-?attacks?\b|\b(?:was|were|been|got|gets) hacked\b|\bhackers? (?:\w+ )?(?:breach|hit|target|stole|steal|attack|compromis|infiltrat|used|access|gain|broke|penetrat)\w*|\bsecurity incident\b|\bnetwork intrusion\b|\bcyber incident\b",
     "Attack on critical infrastructure / government": r"\bcritical infrastructure\b|\b(?:power grid|water (?:utility|utilities|system|treatment)|pipeline|airport|airline|port|railway|hospital|hospitals|ministry|government|municipal|city of|county|parliament|military|defen[cs]e (?:ministry|contractor)|electric|energy (?:company|firm|sector)|telecom|911)\b.{0,60}\b(?:attack|hack|breach|cyber|ransomware|outage|disrupt)\w*",
 }
@@ -61,7 +61,7 @@ def categories_of(text: str) -> list[str]:
     return [name for name, rx in _CATS.items() if rx.search(text)]
 
 
-def classify(title: str, body: str, conf: dict) -> Verdict:
+def classify(title: str, body: str, conf: dict, security_outlet: bool = False) -> Verdict:
     """title = story/article title; body = HN text and/or article text (may be empty)."""
     t = title or ""
     for pref in conf.get("exclude_title_prefixes", []):
@@ -73,11 +73,19 @@ def classify(title: str, body: str, conf: dict) -> Verdict:
     title_cats = categories_of(t)
     title_evidence = bool(EVIDENCE.search(t))
     lead = (body or "")[:6000]
-    if not title_cats and not title_evidence:
-        # Headline without attack words: accept only when the article's opening clearly reports an attack
+    if not title_cats:
+        # Headline names no attack type. Accept only with clear evidence:
+        #  * the headline itself says something happened (hacked, breached, stolen, compromised...), or
+        #  * it comes from a security news outlet,
+        # AND the article's opening reports an attack (category + strong evidence).
         opening = lead[:1500]
-        if not (categories_of(opening) and STRONG_EVIDENCE.search(opening) and EVIDENCE.search(opening)):
-            return Verdict(False, reason="title has no attack signal")
+        opening_ok = bool(categories_of(opening) and STRONG_EVIDENCE.search(opening))
+        if not ((STRONG_EVIDENCE.search(t) or security_outlet) and opening_ok):
+            if not title_evidence and not security_outlet:
+                return Verdict(False, reason="title has no attack signal")
+            if not lead:
+                return Verdict(False, reason="no attack category")      # candidate: article may confirm
+            return Verdict(False, reason="article does not report an attack")
     cats = list(dict.fromkeys(title_cats + categories_of(lead)))
     if not cats:
         return Verdict(False, reason="no attack category")

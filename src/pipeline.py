@@ -92,8 +92,8 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
             continue
         if st.points < min_points:
             continue
-        v = classify(st.title, st.text, cconf)
         security_outlet = bool(st.url) and domain_matches(host(st.url), settings.get("article.always_read_domains", []) or [])
+        v = classify(st.title, st.text, cconf, security_outlet)
         excluded = v.reason.startswith("excluded")
         if v.relevant or (st.url and not excluded and (security_outlet or v.reason in ("no attack evidence", "no attack category"))):
             candidates.append(st)   # the article body may supply the missing evidence/category
@@ -110,7 +110,8 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
             if not art.ok:
                 log.info("Article not retrievable (%s): %s", host(st.url), art.error)
         body = " ".join(x for x in [st.text, art.description if art and art.ok else "", art.text if art and art.ok else ""] if x)
-        v = classify(st.title, body, cconf)
+        outlet = domain_matches(host(st.url or ""), settings.get("article.always_read_domains", []) or [])
+        v = classify(st.title, body, cconf, outlet)
         if not v.relevant:
             log.info("Not an attack report (%s): %s", v.reason, st.title)
             continue

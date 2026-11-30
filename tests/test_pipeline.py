@@ -265,3 +265,14 @@ def test_headline_without_attack_words_from_security_outlet(settings):
     assert "<details open>\n<summary><b>November 2026</b>" in idx and "Jaguar Land Rover" in idx
     assert "(2026-11-30.md#inc-" in month
     assert '<details id="inc-' in day and "<summary><b>1. Attack:</b> Jaguar Land Rover" in day
+
+
+@pytest.mark.parametrize("title,body,outlet,ok", [
+    ("Attack policy selection can make monitor evaluations misleading", "We use attacks against AI monitors in evaluations.", False, False),
+    ("ARTEX, go hack yourself: How we got RCE in ARTEX", "We got remote code execution.", False, False),
+    ("Jaguar Land Rover halts production at UK plants", "A cyberattack forced JLR to shut down systems; hackers stole data.", True, True),
+    ("Half a Minute to Payday: Inside a Machine-Speed Workday Payroll-Diversion Campaign",
+     "Stolen Workday sessions were used by attackers in a campaign that hit multiple organizations.", False, True),
+])
+def test_classifier_with_article_body(title, body, outlet, ok):
+    assert classify(title, body, load_settings(ROOT).get("classification"), outlet).relevant is ok
