@@ -1,15 +1,45 @@
 {
  "incidents": {
+  "INC-08e31ca9b6d4": {
+   "id": "INC-08e31ca9b6d4",
+   "fingerprint": "08e31ca9b6d4",
+   "title": "Jailbroken Hermes Agent Using DeepSeek Model Enables Nine-Day European Data-Theft Spree",
+   "titles": [
+    "Jailbroken Hermes Agent Using DeepSeek Model Enables European Data-Theft Spree",
+    "Jailbroken Hermes Agent Using DeepSeek Model Enables Nine-Day European Data-Theft Spree"
+   ],
+   "urls": [
+    "https://epyhia.com/jailbroken-hermes-agent-using-deepseek-model-enables-nine-day-european"
+   ],
+   "categories": [
+    "Ransomware",
+    "Data breach / leak",
+    "Phishing / social engineering",
+    "Zero-day exploitation",
+    "Malware / botnet"
+   ],
+   "first_reported": "2026-11-30T12:28:25+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50688085"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:28:25+00:00"
+  },
   "INC-18129bdad2cb": {
    "id": "INC-18129bdad2cb",
    "fingerprint": "18129bdad2cb",
    "title": "DWP deploys 600 extra staff with services still offline after cyber attack",
    "titles": [
     "UK DWP(Welfare and Pensions) services offline after cyber attack",
-    "DWP deploys 600 extra staff with services still offline after cyber attack"
+    "DWP deploys 600 extra staff with services still offline after cyber attack",
+    "Senior UK minister warns of risk of more cyber-attacks amid welfare hack fallout"
    ],
    "urls": [
-    "https://bbc.co.uk/news/articles/cxvg275y9de8o"
+    "https://bbc.co.uk/news/articles/cxvg275y9de8o",
+    "https://theguardian.com/technology/2026/nov/29/uk-cyber-attack-risk-other-departments-dwp-hack"
    ],
    "categories": [
     "Data breach / leak",
@@ -21,10 +51,11 @@
     "2026-11-30"
    ],
    "story_ids": [
-    "50691265"
+    "50691265",
+    "50687074"
    ],
    "updates": 0,
-   "last_reported": "2026-11-30T12:01:19+00:00"
+   "last_reported": "2026-11-30T12:28:25+00:00"
   },
   "INC-45cc60d1273c": {
    "id": "INC-45cc60d1273c",
@@ -49,7 +80,56 @@
     "50698719"
    ],
    "updates": 0,
-   "last_reported": "2026-11-30T12:01:19+00:00"
+   "last_reported": "2026-11-30T12:28:25+00:00"
+  },
+  "INC-4e0a89af93f4": {
+   "id": "INC-4e0a89af93f4",
+   "fingerprint": "4e0a89af93f4",
+   "title": "ARTEX, go hack yourself: How we got RCE in ARTEX",
+   "titles": [
+    "How We Got RCE in Artex",
+    "ARTEX, go hack yourself: How we got RCE in ARTEX | Baldur Security"
+   ],
+   "urls": [
+    "https://baldur.dk/blog/artex-go-hack-yourself"
+   ],
+   "categories": [
+    "RCE exploitation"
+   ],
+   "first_reported": "2026-11-30T12:28:25+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50696621"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:28:25+00:00"
+  },
+  "INC-4f142d2b79ac": {
+   "id": "INC-4f142d2b79ac",
+   "fingerprint": "4f142d2b79ac",
+   "title": "Half a Minute to Payday: Inside a Machine-Speed Workday Payroll-Diversion Campaign",
+   "titles": [
+    "A Machine-Speed Workday Payroll-Diversion Campaign",
+    "Half a Minute to Payday: Inside a Machine-Speed Workday Payroll-Diversion Campaign"
+   ],
+   "urls": [
+    "https://reco.ai/blog/inside-a-machine-speed-workday-payroll-diversion-campaign"
+   ],
+   "categories": [
+    "Phishing / social engineering",
+    "Credential theft / account compromise"
+   ],
+   "first_reported": "2026-11-30T12:28:25+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50685816"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:28:25+00:00"
   },
   "INC-5a56f6860787": {
    "id": "INC-5a56f6860787",
@@ -74,6 +154,59 @@
    "updates": 0,
    "last_reported": "2026-11-30T12:01:19+00:00"
   },
+  "INC-67d4646dd235": {
+   "id": "INC-67d4646dd235",
+   "fingerprint": "67d4646dd235",
+   "title": "2 Billion Credentials Exposed in Massive Database Leak",
+   "titles": [
+    "Nearly 2B credentials exposed in a publicly accessible database",
+    "2 Billion Credentials Exposed in Massive Database Leak"
+   ],
+   "urls": [
+    "https://expressvpn.com/research/2billion-credentials-exposed"
+   ],
+   "categories": [
+    "Data breach / leak",
+    "Malware / botnet",
+    "Credential theft / account compromise"
+   ],
+   "first_reported": "2026-11-30T12:28:25+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50690043"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:28:25+00:00"
+  },
+  "INC-68db82cccd46": {
+   "id": "INC-68db82cccd46",
+   "fingerprint": "68db82cccd46",
+   "title": "Türkiye nabs 4 suspected of hijacking X accounts of US officials, Trump Cabinet members",
+   "titles": [
+    "Türkiye nabs 4 suspected of hijacking X accounts of US officials",
+    "Türkiye nabs 4 suspected of hijacking X accounts of US officials, Trump Cabinet members - Türkiye Today"
+   ],
+   "urls": [
+    "https://turkiyetoday.com/nation/turkiye-nabs-4-suspected-of-hijacking-x-accounts-of-us-officials-trump-cabinet-member-3233373"
+   ],
+   "categories": [
+    "Data breach / leak",
+    "Credential theft / account compromise",
+    "Cyberattack on organisation",
+    "Attack on critical infrastructure / government"
+   ],
+   "first_reported": "2026-11-30T12:28:25+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50687916"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:28:25+00:00"
+  },
   "INC-6accf9b37c19": {
    "id": "INC-6accf9b37c19",
    "fingerprint": "6accf9b37c19",
@@ -95,7 +228,107 @@
     "50696846"
    ],
    "updates": 0,
-   "last_reported": "2026-11-30T12:01:19+00:00"
+   "last_reported": "2026-11-30T12:28:25+00:00"
+  },
+  "INC-76064c28835c": {
+   "id": "INC-76064c28835c",
+   "fingerprint": "76064c28835c",
+   "title": "Remus malware steals Gmail messages via fake Google Sheets extension",
+   "titles": [
+    "Remus malware steals Gmail messages via fake Google Sheets extension"
+   ],
+   "urls": [
+    "https://bleepingcomputer.com/news/security/remus-malware-steals-gmail-messages-via-fake-google-sheets-extension"
+   ],
+   "categories": [
+    "Malware / botnet",
+    "Phishing / social engineering",
+    "Supply chain attack",
+    "Zero-day exploitation",
+    "Credential theft / account compromise",
+    "Attack on critical infrastructure / government"
+   ],
+   "first_reported": "2026-11-30T12:28:25+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50698776"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:28:25+00:00"
+  },
+  "INC-83d449ac35f0": {
+   "id": "INC-83d449ac35f0",
+   "fingerprint": "83d449ac35f0",
+   "title": "Attack policy selection can make monitor evaluations misleading",
+   "titles": [
+    "Attack policy selection can make monitor evaluations misleading",
+    "Attack policy selection can make monitor evaluations misleading | AISI Work"
+   ],
+   "urls": [
+    "https://aisi.gov.uk/blog/attack-policy-selection-can-make-monitor-evaluations-misleading"
+   ],
+   "categories": [
+    "Supply chain attack"
+   ],
+   "first_reported": "2026-11-30T12:28:25+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50688809"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:28:25+00:00"
+  },
+  "INC-eced35b602b2": {
+   "id": "INC-eced35b602b2",
+   "fingerprint": "eced35b602b2",
+   "title": "College Board says hackers likely used AI to access student accounts",
+   "titles": [
+    "College Board says hackers likely used AI to access student accounts"
+   ],
+   "urls": [
+    "https://text.npr.org/nx-s1-6057155"
+   ],
+   "categories": [
+    "Credential theft / account compromise",
+    "Cyberattack on organisation"
+   ],
+   "first_reported": "2026-11-30T12:28:25+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50691010"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:28:25+00:00"
+  },
+  "INC-f373901e19d6": {
+   "id": "INC-f373901e19d6",
+   "fingerprint": "f373901e19d6",
+   "title": "Bel-0 never sees your prompt. It still knows the answer.",
+   "titles": [
+    "Homomorphic Encrypted LLM",
+    "Bel-0 never sees your prompt. It still knows the answer."
+   ],
+   "urls": [
+    "https://belfortlabs.com/blog/bel-0"
+   ],
+   "categories": [
+    "Data breach / leak"
+   ],
+   "first_reported": "2026-11-30T12:28:25+00:00",
+   "report_dates": [
+    "2026-11-30"
+   ],
+   "story_ids": [
+    "50698248"
+   ],
+   "updates": 0,
+   "last_reported": "2026-11-30T12:28:25+00:00"
   },
   "INC-fa5185213c01": {
    "id": "INC-fa5185213c01",
@@ -121,14 +354,23 @@
     "50695432"
    ],
    "updates": 0,
-   "last_reported": "2026-11-30T12:01:19+00:00"
+   "last_reported": "2026-11-30T12:28:25+00:00"
   }
  },
  "stories": {
-  "50687074": "INC-5a56f6860787",
+  "50685816": "INC-4f142d2b79ac",
+  "50687074": "INC-18129bdad2cb",
+  "50687916": "INC-68db82cccd46",
+  "50688085": "INC-08e31ca9b6d4",
+  "50688809": "INC-83d449ac35f0",
+  "50690043": "INC-67d4646dd235",
+  "50691010": "INC-eced35b602b2",
   "50691265": "INC-18129bdad2cb",
   "50695432": "INC-fa5185213c01",
+  "50696621": "INC-4e0a89af93f4",
   "50696846": "INC-6accf9b37c19",
-  "50698719": "INC-45cc60d1273c"
+  "50698248": "INC-f373901e19d6",
+  "50698719": "INC-45cc60d1273c",
+  "50698776": "INC-76064c28835c"
  }
 }
