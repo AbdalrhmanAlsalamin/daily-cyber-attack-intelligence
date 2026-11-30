@@ -20,6 +20,7 @@ CATEGORIES: dict[str, str] = {
     "DDoS": r"\bddos\b|\bdenial[- ]of[- ]service\b|\bterabits? per second\b|\btbps\b",
     "Supply chain attack": r"\bsupply[- ]chain (?:attack|compromise)\b|\bmalicious (?:npm|pypi|package|packages|extension|extensions|update|dependency|crate|gem|images?)\b|\b(?:npm|pypi|vs ?code|chrome|docker hub) (?:package|extension|images?)s?\b.{0,60}\b(?:malware|malicious|compromised|backdoor|hijacked|stealer)\b|\bcompromised (?:package|update|build|maintainer|github action|ci)\b|\bbackdoored\b|\bworm\b.{0,30}\b(?:npm|pypi)\b",
     "Zero-day exploitation": r"\b(?:zero[- ]?day|0[- ]?day)s?\b",
+    "Exploited vulnerability": r"\b(?:actively exploited|exploited in the wild|under active exploitation|exploited in attacks|under attack|has been exploited|being exploited)\b",
     "RCE exploitation": r"\bremote code execution\b|\brce\b",
     "Malware / botnet": r"\bmalware\b|\bbotnet\b|\btrojan\b|\binfostealers?\b|\bstealer\b|\bbackdoor\b|\bspyware\b|\bwiper\b|\brootkit\b|\bloader\b|\bremote access trojan\b|\brat\b|\bcryptominer\b|\bworm\b",
     "Credential theft / account compromise": r"\bcredential (?:stuffing|theft|harvesting)\b|\baccount takeover\b|\bstolen (?:\w+ )?(?:credentials|passwords|cookies|tokens|sessions?|logins?)\b|\b(?:accounts?|passwords?|credentials|tokens|api keys|session cookies)\b.{0,40}\b(?:hijacked|compromised|stolen|leaked|taken over)\b|\bhijacked\b|\bpassword spray(?:ing)?\b|\bsim[- ]swap\w*\b|\b(?:access(?:ed|ing)?|broke into|took over|break into|hijack\w*|compromis\w*)\b.{0,30}\baccounts?\b",
@@ -50,6 +51,22 @@ ACTUAL_RE = re.compile(r"\b(?:exploited|exploiting|in the wild|under attack|hack
 NEGATED_RE = re.compile(r"\b(?:no evidence|not been|no sign|no indication|not aware|unaware|haven't|hasn't|has not|have not|"
                         r"there is no|there are no|not yet)\b[^.]*$", re.I)
 HYPOTHETICAL_RE = re.compile(r"\b(?:could|may|might|would|can)(?: have)? (?:let|allow|enable|expose|lead)\b", re.I)
+
+
+CVE_ID_RE = re.compile(r"\bCVE-\d{4}-\d{4,7}\b", re.I)
+
+
+def _about_other_cve(text: str, m: re.Match) -> bool:
+    """True when the exploitation statement is about a different CVE than the story's own
+    (articles often recall that an *earlier* flaw was exploited)."""
+    first = CVE_ID_RE.search(text)
+    if not first:
+        return False
+    start = max(text.rfind(". ", 0, m.start()), 0)
+    end = text.find(". ", m.end())
+    sentence = text[start:end if end != -1 else len(text)]
+    ids = {c.upper() for c in CVE_ID_RE.findall(sentence)}
+    return bool(ids) and first.group(0).upper() not in ids
 
 
 @dataclass
@@ -105,7 +122,7 @@ def classify(title: str, body: str, conf: dict, security_outlet: bool = False) -
     story = f"{t} {lead[:3000]}"          # main story only (pages end with "related articles")
     hits = [m for m in re.finditer(r"\b(?:exploited in the wild|actively exploited|exploited in attacks|under active exploitation|"
                              r"used in attacks|exploitation in the wild|has been exploited|have been exploited|being exploited)\b", story, re.I)
-            if not NEGATED_RE.search(story[max(0, m.start() - 80):m.start()])]
+            if not NEGATED_RE.search(story[max(0, m.start() - 80):m.start()]) and not _about_other_cve(story, m)]
     exploited = bool(hits)
     if (VULN_ONLY.search(t) and not ACTUAL_RE.search(t) or HYPOTHETICAL_RE.search(t)) and not exploited:
         return Verdict(False, cats, "vulnerability disclosure without evidence of attack")

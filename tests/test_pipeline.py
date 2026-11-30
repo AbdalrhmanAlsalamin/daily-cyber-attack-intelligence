@@ -264,3 +264,11 @@ def test_byline_header_is_removed():
     art = "Ravie Lakshmanan  Nov 30, 2026 Network Security / Vulnerability A critical security flaw has been disclosed in Erlang."
     assert _strip_header(art, "A critical security flaw has been disclosed").startswith("A critical")
     assert _strip_header(art, "", ["Network Security", "Vulnerability"]).startswith("A critical")
+
+
+def test_exploitation_of_an_older_cve_does_not_count():
+    conf = load_settings(ROOT).get("classification")
+    body = ("A critical flaw tracked as CVE-2026-124286 could let attackers intercept traffic. "
+            "Following the public disclosure of CVE-2025-32433, the vulnerability came under active exploitation.")
+    assert not classify("Critical Erlang/OTP TLS Flaw Could Let Attackers Impersonate Servers", body, conf, True).relevant
+    assert classify("Critical Erlang/OTP TLS Flaw Under Attack", "CVE-2026-124286 has been exploited in the wild.", conf, True).relevant
