@@ -86,7 +86,9 @@ def extractive(title: str, description: str, text: str, max_chars: int = 700) ->
     desc = (description or "").strip()
     if len(desc) >= 60 and jaccard(title_set(desc), title_set(title)) < 0.8 and not JUNK_RE.search(desc):
         for sent in sentences(desc)[:2]:
-            sent = sent if sent.endswith((".", "!", "?", '"', "”")) else sent + "."
+            if not sent.endswith((".", "!", "?", '"', "”", ")")):
+                continue   # cut-off fragment
+
             if parts and not _fits(parts, sent, max_chars):
                 break
             parts.append(sent)

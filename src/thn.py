@@ -69,6 +69,15 @@ def _lede(html: str) -> str:
     return paras[0]
 
 
+def _whole_sentences(text: str, n: int) -> str:
+    """First n complete sentences; a trailing cut-off fragment (feed teasers end mid-sentence) is dropped."""
+    from src.textutil import sentences
+    sents = sentences(text or "")
+    if sents and not sents[-1].rstrip().endswith((".", "!", "?", '"', "”", ")")):
+        sents = sents[:-1]
+    return " ".join(sents[:n])
+
+
 def _post(title: str, url: str, published: datetime, labels: list[str], html: str) -> Post:
     return Post(id=short_hash(canonical_url(url), 12), title=strip_html(title), url=url, created_at=published,
                 labels=labels, text=strip_html(html), lede=_lede(html))
@@ -142,12 +151,16 @@ def collect(http: HttpClient, conf: dict, start: datetime, end: datetime) -> tup
     # Teaser-only entries: read the article page for the facts
     budget = int(conf.get("max_article_fetches", 60))
     for p in unique:
-        if len(p.text) < 600 and budget > 0:
+        if len(p.text) < 1200 and budget > 0:      # feed carries a teaser, not the article
             budget -= 1
             art = article_mod.fetch(http, p.url)
             if art.ok and len(art.text) > len(p.text):
                 p.text = art.text
-                p.lede = art.description or p.lede
+                p.lede = _whole_sentences(art.text, 2) or p.lede
+                log.info("Read full article (%d chars): %s", len(art.text), p.url)
+            else:
+                log.info("Article page not readable (%s); using the feed teaser: %s", art.error or "short", p.url)
+        p.lede = _whole_sentences(p.lede, 3)
     if not unique and errors:
         log.warning("No articles collected: %s", "; ".join(errors))
     log.info("The Hacker News: %d articles in period (via %s)", len(unique), source)

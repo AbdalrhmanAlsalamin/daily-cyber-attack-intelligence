@@ -236,3 +236,10 @@ def test_lede_without_paragraph_markup_keeps_whole_sentences():
     lede = _lede(html)
     assert lede.endswith("fraud.") or lede.endswith("countries.") or lede.endswith("here.")
     assert "for remote." not in lede
+
+
+def test_teaser_fragment_is_dropped():
+    from src.thn import _whole_sentences
+    t = ("ThreatBook said it's discontinuing the tool following its abuse by threat actors. "
+         "\"The platform has been removed from GitHub,\" ThreatBook said in a")
+    assert _whole_sentences(t, 3) == "ThreatBook said it's discontinuing the tool following its abuse by threat actors."
