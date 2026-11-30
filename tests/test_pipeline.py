@@ -251,3 +251,16 @@ def test_article_body_from_container_without_paragraphs():
     html = f"<html><body><div class='articlebody clear cf' id='articlebody'>{body}<br><br>More facts.</div><div class='sidebar'>Subscribe now</div></body></html>"
     text = _body_text(html)
     assert "stole data" in text and "Subscribe" not in text
+
+
+def test_negated_exploitation_is_not_an_attack():
+    conf = load_settings(ROOT).get("classification")
+    body = "A critical flaw could let attackers intercept traffic. There is no evidence that the flaw has been exploited in the wild."
+    assert not classify("Critical Erlang/OTP TLS Flaw Could Let Attackers Impersonate Servers", body, conf, True).relevant
+
+
+def test_byline_header_is_removed():
+    from src.thn import _strip_header
+    art = "Ravie Lakshmanan  Nov 30, 2026 Network Security / Vulnerability A critical security flaw has been disclosed in Erlang."
+    assert _strip_header(art, "A critical security flaw has been disclosed").startswith("A critical")
+    assert _strip_header(art, "").startswith("Network Security") is True or _strip_header(art, "").startswith("A critical")

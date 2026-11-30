@@ -96,7 +96,7 @@ def extractive(title: str, description: str, text: str, max_chars: int = 700) ->
     scored = sorted(((_score(s, i, key), i, s) for i, s in enumerate(sents)), reverse=True)
     chosen: list[tuple[int, str]] = []
     for sc, i, s in scored:
-        if sc < 3 or len(chosen) >= (1 if parts else 2):
+        if sc < 3 or len(chosen) >= (0 if len(parts) >= 2 else 1 if parts else 2):
             break
         if s[:1] in "\"“'‘" or not s.endswith((".", "!", '"', "”")):
             continue   # skip quotations and sentence fragments

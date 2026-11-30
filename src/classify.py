@@ -47,6 +47,8 @@ STRONG_EVIDENCE = re.compile(
 # Words saying an attack actually happened (as opposed to "attackers could ...")
 ACTUAL_RE = re.compile(r"\b(?:exploited|exploiting|in the wild|under attack|hacked|breached|compromised|stolen|leaked|infected|"
                        r"victims?|ransomware|campaign|hijacked|abused|weaponi[sz]ed)\b", re.I)
+NEGATED_RE = re.compile(r"\b(?:no evidence|not been|no sign|no indication|not aware|unaware|haven't|hasn't|has not|have not|"
+                        r"there is no|there are no|not yet)\b[^.]*$", re.I)
 HYPOTHETICAL_RE = re.compile(r"\b(?:could|may|might|would|can)(?: have)? (?:let|allow|enable|expose|lead)\b", re.I)
 
 
@@ -100,8 +102,10 @@ def classify(title: str, body: str, conf: dict, security_outlet: bool = False) -
     if not EVIDENCE.search(blob):
         return Verdict(False, reason="no attack evidence")
     # Vulnerability disclosures (and "could let attackers ..." stories) need evidence that an attack actually happened
-    exploited = re.search(r"\b(?:exploited in the wild|actively exploited|exploited in attacks|under active exploitation|"
-                          r"used in attacks|exploitation in the wild|has been exploited|have been exploited|being exploited)\b", blob, re.I)
+    exploited = any(
+        not NEGATED_RE.search(blob[max(0, m.start() - 60):m.start()])
+        for m in re.finditer(r"\b(?:exploited in the wild|actively exploited|exploited in attacks|under active exploitation|"
+                             r"used in attacks|exploitation in the wild|has been exploited|have been exploited|being exploited)\b", blob, re.I))
     if (VULN_ONLY.search(t) and not ACTUAL_RE.search(t) or HYPOTHETICAL_RE.search(t)) and not exploited:
         return Verdict(False, cats, "vulnerability disclosure without evidence of attack")
     # "Zero-day"/"RCE" alone (e.g. a research write-up) is not an attack

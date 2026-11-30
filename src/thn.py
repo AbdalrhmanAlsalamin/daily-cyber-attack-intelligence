@@ -69,6 +69,19 @@ def _lede(html: str) -> str:
     return paras[0]
 
 
+def _strip_header(article_text: str, teaser: str) -> str:
+    """Drop the byline / date / labels line in front of the article body, using the feed teaser as anchor."""
+    import re
+    probe = (teaser or "").strip()[:40]
+    if probe:
+        i = article_text.find(probe)
+        if 0 < i < 400:
+            return article_text[i:]
+    # fallback: "<Author>  Nov 30, 2026  Label / Label" prefix
+    m = re.match(r"^.{0,80}?\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}, \d{4}\s+", article_text)
+    return article_text[m.end():] if m else article_text
+
+
 def _whole_sentences(text: str, n: int) -> str:
     """First n complete sentences; a trailing cut-off fragment (feed teasers end mid-sentence) is dropped."""
     from src.textutil import sentences
@@ -155,7 +168,7 @@ def collect(http: HttpClient, conf: dict, start: datetime, end: datetime) -> tup
             budget -= 1
             art = article_mod.fetch(http, p.url)
             if art.ok and len(art.text) > len(p.text):
-                p.text = art.text
+                p.text = _strip_header(art.text, p.text)
                 p.lede = _whole_sentences(art.text, 2) or p.lede
                 log.info("Read full article (%d chars): %s", len(art.text), p.url)
             else:
