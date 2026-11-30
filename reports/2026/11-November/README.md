@@ -2,38 +2,30 @@
 
 [⬅ All reports](../../README.md)
 
-Collected from this month's daily reports: **1 report(s)**, **13 attacks**.
+Collected from this month's daily reports: **1 report(s)**, **7 attacks**.
 
 | Attack type | Attacks |
 |---|---|
-| Data breach / leak | 8 |
-| Cyberattack on organisation | 5 |
-| Credential theft / account compromise | 5 |
-| Phishing / social engineering | 4 |
-| Attack on critical infrastructure / government | 3 |
-| Malware / botnet | 3 |
-| Zero-day exploitation | 2 |
-| Supply chain attack | 2 |
-| RCE exploitation | 1 |
-| Ransomware | 1 |
+| Credential theft / account compromise | 4 |
+| Cyberattack on organisation | 4 |
+| Data breach / leak | 3 |
+| Phishing / social engineering | 3 |
+| Malware / botnet | 2 |
+| Supply chain attack | 1 |
+| Zero-day exploitation | 1 |
+| Attack on critical infrastructure / government | 1 |
 
 <details open>
-<summary>📅 <b>2026-11-30</b> — 13 attacks (revised)</summary>
+<summary>📅 <b>2026-11-30</b> — 7 attacks (revised)</summary>
 
-1. [DWP deploys 600 extra staff with services still offline after cyber attack](2026-11-30-rev2.md#inc-18129bdad2cb) <sub>Confirmed · Data breach / leak</sub>
-2. [2 Billion Credentials Exposed in Massive Database Leak](2026-11-30-rev2.md#inc-67d4646dd235) <sub>Reported · Data breach / leak</sub>
-3. [College Board says hackers likely used AI to access student accounts](2026-11-30-rev2.md#inc-eced35b602b2) <sub>Confirmed · Credential theft / account compromise</sub>
-4. [ARTEX, go hack yourself: How we got RCE in ARTEX](2026-11-30-rev2.md#inc-4e0a89af93f4) <sub>Reported · RCE exploitation</sub>
-5. [Jailbroken Hermes Agent Using DeepSeek Model Enables Nine-Day European Data-Theft Spree](2026-11-30-rev2.md#inc-08e31ca9b6d4) <sub>Reported · Ransomware</sub>
-6. [Attack policy selection can make monitor evaluations misleading](2026-11-30-rev2.md#inc-83d449ac35f0) <sub>Claimed / unverified · Supply chain attack</sub>
-7. [New Balance Japan suffers breach exposing 3.7 million customer records](2026-11-30-rev2.md#inc-fa5185213c01) <sub>Confirmed · Data breach / leak</sub>
-8. [Türkiye nabs 4 suspected of hijacking X accounts of US officials, Trump Cabinet members](2026-11-30-rev2.md#inc-68db82cccd46) <sub>Claimed / unverified · Data breach / leak</sub>
-9. [DeepSeek Harness default data uploads raise concerns over $1M crypto theft](2026-11-30-rev2.md#inc-6accf9b37c19) <sub>Claimed / unverified · Data breach / leak</sub>
-10. [Bel-0 never sees your prompt. It still knows the answer.](2026-11-30-rev2.md#inc-f373901e19d6) <sub>Reported · Data breach / leak</sub>
-11. [Hackers attack and penetrate Air Force’s computing platform](2026-11-30-rev2.md#inc-45cc60d1273c) <sub>Confirmed · Cyberattack on organisation</sub>
-12. [Remus malware steals Gmail messages via fake Google Sheets extension](2026-11-30-rev2.md#inc-76064c28835c) <sub>Claimed / unverified · Malware / botnet</sub>
-13. [Half a Minute to Payday: Inside a Machine-Speed Workday Payroll-Diversion Campaign](2026-11-30-rev2.md#inc-4f142d2b79ac) <sub>Confirmed · Phishing / social engineering</sub>
+1. [2 Billion Credentials Exposed in Massive Database Leak](2026-11-30-rev3.md#inc-67d4646dd235) <sub>Reported · Data breach / leak</sub>
+2. [Senior UK minister warns of risk of more cyber-attacks amid welfare hack fallout](2026-11-30-rev3.md#inc-5a56f6860787) <sub>Reported · Cyberattack on organisation</sub>
+3. [College Board says hackers likely used AI to access student accounts](2026-11-30-rev3.md#inc-eced35b602b2) <sub>Confirmed · Credential theft / account compromise</sub>
+4. [New Balance Japan suffers breach exposing 3.7 million customer records](2026-11-30-rev3.md#inc-fa5185213c01) <sub>Confirmed · Data breach / leak</sub>
+5. [Hackers attack and penetrate Air Force’s computing platform](2026-11-30-rev3.md#inc-45cc60d1273c) <sub>Confirmed · Cyberattack on organisation</sub>
+6. [Remus malware steals Gmail messages via fake Google Sheets extension](2026-11-30-rev3.md#inc-76064c28835c) <sub>Claimed / unverified · Malware / botnet</sub>
+7. [Half a Minute to Payday: Inside a Machine-Speed Workday Payroll-Diversion Campaign](2026-11-30-rev3.md#inc-4f142d2b79ac) <sub>Confirmed · Phishing / social engineering</sub>
 
-[Open the full report](2026-11-30-rev2.md) · [CSV](2026-11-30-rev2.csv)
+[Open the full report](2026-11-30-rev3.md) · [CSV](2026-11-30-rev3.csv)
 
 </details>
