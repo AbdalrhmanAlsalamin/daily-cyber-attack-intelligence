@@ -58,8 +58,16 @@ def incident_date_phrase(text: str) -> str | None:
     return None
 
 
+BACKGROUND_RE = re.compile(r"\b(?:notable cases|other (?:incidents|attacks|breaches|companies)|previous(?:ly)?|in the past|last year|"
+                           r"such as|similar (?:attacks|incidents)|include[sd]?|including|recent years|historically|in 20[01]\d)\b", re.I)
+
+
 def _score(s: str, idx: int, key_tokens: frozenset[str]) -> float:
     if JUNK_RE.search(s) or len(s) < 50 or len(s) > 400 or s.endswith("?"):
+        return -1
+    if key_tokens and not (key_tokens & rare_tokens(s)):
+        return -1          # sentence is not about this incident
+    if BACKGROUND_RE.search(s):
         return -1
     score = 2 * len(EVIDENCE.findall(s)) + 1.5 * len(IMPACT_RE.findall(s)) + len(METHOD_RE.findall(s))
     score += len(key_tokens & rare_tokens(s))

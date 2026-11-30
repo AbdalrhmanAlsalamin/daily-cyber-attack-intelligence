@@ -209,3 +209,25 @@ def test_status_labels():
     assert status_of("Hackers claim attack on Y", "Y has not confirmed the incident.") == "Claimed / unverified"
     assert status_of("Attack hits Z", "Z did not confirm the attack.") == "Claimed / unverified"
     assert status_of("Attack hits Z", "Z systems are offline.") == "Reported"
+
+
+def test_same_incident_via_acronym_in_url_slug(settings):
+    t = int(datetime(2026, 11, 29, 9, 0, tzinfo=timezone.utc).timestamp())
+    hits = [hit(31, "DWP deploys 600 extra staff with services still offline after cyber attack", "https://www.bbc.co.uk/news/articles/abc123", t),
+            hit(32, "Senior UK minister warns of risk of more cyber-attacks amid welfare hack fallout",
+                "https://www.theguardian.com/technology/2026/nov/29/uk-cyber-attack-risk-other-departments-dwp-hack", t + 60),
+            hit(33, "Hackers hit Acme Corp payroll systems in cyber attack", "https://example.com/acme-payroll-hack", t + 120)]
+    summ = run(settings, parse_local("2026-11-29 08:00", "Asia/Amman"), parse_local("2026-11-30 08:00", "Asia/Amman"),
+               date(2026, 11, 30), http=FakeHttp(hits, {}))
+    assert summ["total"] == 2
+    # forced revision of the same date re-evaluates (does not treat that date's incidents as old) and keeps the original
+    rev = run(settings, parse_local("2026-11-29 08:00", "Asia/Amman"), parse_local("2026-11-30 08:00", "Asia/Amman"),
+              date(2026, 11, 30), force=True, http=FakeHttp(hits, {}))
+    assert rev["total"] == 2 and rev["md"].endswith("-rev2.md")
+
+
+def test_hedged_and_account_access():
+    conf = load_settings(ROOT).get("classification")
+    assert classify("College Board says hackers likely used AI to access student accounts", "", conf).relevant
+    assert status_of("DeepSeek Harness uploads raise concerns over $1M crypto theft",
+                     "A suspected key leak was linked to losses. The founder disclosed that ...") == "Reported"

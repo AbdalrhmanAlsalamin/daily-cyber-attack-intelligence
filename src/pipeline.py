@@ -77,6 +77,9 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
     stage("collect")
     stories, errors = hn.collect(http, settings.get("hacker_news", {}), start, end)
     history = History(settings.data_dir / "incidents.json")
+    # A forced revision of a date re-evaluates that date's own incidents (they are not "previously reported")
+    redo = {k for k, v in history.incidents.items() if force and v.get("report_dates", [None])[0] == report_date.isoformat()}
+    redo_stories = {sid for sid, inc in history.stories.items() if inc in redo}
 
     stage("classify")
     cconf = settings.get("classification", {})
@@ -84,7 +87,7 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
     candidates = []
     already = 0
     for st in stories:
-        if st.id in history.stories:
+        if st.id in history.stories and st.id not in redo_stories:
             already += 1
             continue
         if st.points < min_points:
@@ -130,7 +133,9 @@ def run(settings: Settings, start: datetime, end: datetime, report_date: date, f
         toks = frozenset().union(*(it.tokens for it in grp))
         rare = frozenset().union(*(it.rare for it in grp))
         fp = fingerprint(primary.titles[-1], cats)
-        prev = history.match(canon, toks, rare, set(cats), since, sim) or history.incidents.get(f"INC-{fp}")
+        acr = frozenset().union(*(it.acronyms for it in grp))
+        prev = history.match(canon, toks, rare, set(cats), since, sim, acr, exclude=redo) or (
+            history.incidents.get(f"INC-{fp}") if f"INC-{fp}" not in redo else None)
         is_update = False
         if prev:
             if not any(DEV_RE.search(t) for t in all_titles):

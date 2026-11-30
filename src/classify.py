@@ -22,8 +22,8 @@ CATEGORIES: dict[str, str] = {
     "Zero-day exploitation": r"\b(?:zero[- ]?day|0[- ]?day)s?\b",
     "RCE exploitation": r"\bremote code execution\b|\brce\b",
     "Malware / botnet": r"\bmalware\b|\bbotnet\b|\btrojan\b|\binfostealers?\b|\bstealer\b|\bbackdoor\b|\bspyware\b|\bwiper\b|\brootkit\b|\bloader\b|\bremote access trojan\b|\brat\b|\bcryptominer\b|\bworm\b",
-    "Credential theft / account compromise": r"\bcredential (?:stuffing|theft|harvesting)\b|\baccount takeover\b|\bstolen (?:credentials|passwords|cookies|tokens|session)\b|\b(?:accounts?|passwords?|credentials|tokens|api keys|session cookies)\b.{0,40}\b(?:hijacked|compromised|stolen|leaked|taken over)\b|\bhijacked\b|\bpassword spray(?:ing)?\b|\bsim[- ]swap\w*\b",
-    "Cyberattack on organisation": r"\bcyber-?attacks?\b|\b(?:was|were|been|got|gets) hacked\b|\bhackers? (?:breach|hit|target|stole|steal|attack|compromis|infiltrat)\w*|\bsecurity incident\b|\bnetwork intrusion\b|\bcyber incident\b",
+    "Credential theft / account compromise": r"\bcredential (?:stuffing|theft|harvesting)\b|\baccount takeover\b|\bstolen (?:credentials|passwords|cookies|tokens|session)\b|\b(?:accounts?|passwords?|credentials|tokens|api keys|session cookies)\b.{0,40}\b(?:hijacked|compromised|stolen|leaked|taken over)\b|\bhijacked\b|\bpassword spray(?:ing)?\b|\bsim[- ]swap\w*\b|\b(?:access(?:ed)?|broke into|took over|break into|hijack(?:ed)?)\b.{0,30}\baccounts?\b",
+    "Cyberattack on organisation": r"\bcyber-?attacks?\b|\b(?:was|were|been|got|gets) hacked\b|\bhackers? (?:\w+ )?(?:breach|hit|target|stole|steal|attack|compromis|infiltrat|used|access|gain|broke|penetrat)\w*|\bsecurity incident\b|\bnetwork intrusion\b|\bcyber incident\b",
     "Attack on critical infrastructure / government": r"\bcritical infrastructure\b|\b(?:power grid|water (?:utility|utilities|system|treatment)|pipeline|airport|airline|port|railway|hospital|hospitals|ministry|government|municipal|city of|county|parliament|military|defen[cs]e (?:ministry|contractor)|electric|energy (?:company|firm|sector)|telecom|911)\b.{0,60}\b(?:attack|hack|breach|cyber|ransomware|outage|disrupt)\w*",
 }
 
@@ -97,11 +97,14 @@ CONFIRM_RE = re.compile(r"\b(?:confirm(?:ed|s)|acknowledg(?:ed|es)|disclosed (?:
                         r"8-k|sec filing|regulatory filing|told (?:customers|employees)|admitted|announced (?:that )?(?:it|the company) (?:was|had been|detected|suffered))\b", re.I)
 
 
+HEDGE_RE = re.compile(r"\b(?:suspected|possible|possibly|may have|might have|could have been|believed to|linked to|concerns? over|raises? concerns)\b", re.I)
+
+
 def status_of(title: str, text: str) -> str:
     """Confirmed (victim/authority confirmed) · Claimed (attacker/unverified claim) · Reported (media report)."""
     lead = f"{title} {text[:4000]}"
     positive = re.sub(r"\b(?:not|n't|yet to|declined to|unable to|refused to)\s+(?:\w+\s+)?(?:confirm|acknowledg)\w*", " ", lead, flags=re.I)
-    if CONFIRM_RE.search(positive) and not CLAIM_RE.search(title):
+    if CONFIRM_RE.search(positive) and not CLAIM_RE.search(title) and not HEDGE_RE.search(f"{title} {text[:300]}"):
         return "Confirmed"
     if CLAIM_RE.search(lead):
         return "Claimed / unverified"

@@ -12,6 +12,7 @@ so two different ransomware attacks on two hospitals are NOT merged.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -46,14 +47,46 @@ class Item:
     @property
     def rare(self) -> frozenset[str]:
         out: frozenset[str] = frozenset()
-        for t in self.titles:
+        for t in self.titles + [url_slug(self.link)]:
             out |= rare_tokens(t)
         return out
 
+    @property
+    def acronyms(self) -> frozenset[str]:
+        return acronyms_of(self.titles + [url_slug(self.link)], self.titles)
+
+
+COMMON_ACRONYMS = {"ai", "us", "uk", "eu", "un", "ceo", "cto", "ciso", "vpn", "api", "it", "iot", "ot", "pc", "os", "cve", "rce",
+                   "apt", "ddos", "fbi", "cisa", "nsa", "ncsc", "doj", "sec", "ftc", "gdpr", "hn", "usb", "dns", "ssh", "sql",
+                   "xss", "mfa", "sso", "saas", "llm", "gpu", "cpu", "nhs", "ics", "scada", "ransomware", "new"}
+
+
+def url_slug(url: str | None) -> str:
+    """Words from the article URL path (slugs often name the victim when the headline does not)."""
+    from urllib.parse import urlsplit
+    try:
+        path = urlsplit(url or "").path
+    except ValueError:
+        return ""
+    words = re.split(r"[/\-_.]+", path)
+    return " ".join(w for w in words if w.isalpha() and len(w) > 1)
+
+
+def acronyms_of(texts: list[str], titles: list[str]) -> frozenset[str]:
+    """Distinctive ALL-CAPS names (e.g. DWP, NHS trust codes) written in a headline, also found via slugs."""
+    caps = {m.lower() for t in titles for m in re.findall(r"\b[A-Z][A-Z0-9]{2,6}\b", t)}
+    words = {w for t in texts for w in rare_tokens(t)}
+    return frozenset(w for w in words if w in caps and w not in COMMON_ACRONYMS) | frozenset(
+        w for w in caps if w not in COMMON_ACRONYMS)
+
 
 def same_incident(a_canon: set[str], a_tok: frozenset, a_rare: frozenset, a_cats: set[str],
-                  b_canon: set[str], b_tok: frozenset, b_rare: frozenset, b_cats: set[str], sim: float) -> bool:
+                  b_canon: set[str], b_tok: frozenset, b_rare: frozenset, b_cats: set[str], sim: float,
+                  a_acr: frozenset = frozenset(), b_acr: frozenset = frozenset()) -> bool:
     if a_canon & b_canon:
+        return True
+    # A distinctive acronym (e.g. "DWP") named by one story and present in the other's headline/URL
+    if ((a_acr & b_rare) or (b_acr & a_rare)) and (a_cats & b_cats):
         return True
     j = jaccard(a_tok, b_tok)
     if j >= sim:
@@ -77,7 +110,7 @@ def cluster(items: list[Item], sim: float) -> list[list[Item]]:
         for j in range(i + 1, len(items)):
             a, b = items[i], items[j]
             if same_incident({a.canon}, a.tokens, a.rare, set(a.categories),
-                             {b.canon}, b.tokens, b.rare, set(b.categories), sim):
+                             {b.canon}, b.tokens, b.rare, set(b.categories), sim, a.acronyms, b.acronyms):
                 parent[find(i)] = find(j)
     groups: dict[int, list[Item]] = {}
     for i, it in enumerate(items):
@@ -103,14 +136,18 @@ class History:
             self.stories = data.get("stories", {})
 
     def match(self, canon: set[str], tok: frozenset, rare: frozenset, cats: set[str], since: datetime,
-              sim: float) -> dict | None:
+              sim: float, acr: frozenset = frozenset(), exclude: set[str] | None = None) -> dict | None:
         for inc in self.incidents.values():
+            if exclude and inc["id"] in exclude:
+                continue
             last = datetime.fromisoformat(inc["last_reported"])
             if last < since:
                 continue
+            inc_rare = frozenset().union(*(rare_tokens(x) for x in inc["titles"] + [url_slug(u) for u in inc["urls"]]))
+            inc_acr = acronyms_of(inc["titles"], inc["titles"])
             for t in inc["titles"]:
-                if same_incident(canon, tok, rare, cats, set(inc["urls"]), title_set(t), rare_tokens(t),
-                                 set(inc["categories"]), sim):
+                if same_incident(canon, tok, rare, cats, set(inc["urls"]), title_set(t), inc_rare,
+                                 set(inc["categories"]), sim, acr, inc_acr):
                     return inc
         return None
 
