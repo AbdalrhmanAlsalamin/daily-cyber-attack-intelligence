@@ -276,3 +276,13 @@ def test_headline_without_attack_words_from_security_outlet(settings):
 ])
 def test_classifier_with_article_body(title, body, outlet, ok):
     assert classify(title, body, load_settings(ROOT).get("classification"), outlet).relevant is ok
+
+
+@pytest.mark.parametrize("title", [
+    "DWP deploys 600 extra staff with services still offline after cyber attack",
+    "Jailbroken Hermes Agent Using DeepSeek Model Enables Nine-Day European Data-Theft Spree",
+    "Türkiye nabs 4 suspected of hijacking X accounts of US officials, Trump Cabinet members",
+    "DeepSeek Harness default data uploads raise concerns over $1M crypto theft",
+])
+def test_missed_in_live_run_are_now_detected(title):
+    assert classify(title, "", load_settings(ROOT).get("classification")).relevant, title

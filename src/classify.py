@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 
 CATEGORIES: dict[str, str] = {
     "Ransomware": r"\bransomware\b|\bransom (?:demand|note|payment)\b|\b(?:lockbit|alphv|blackcat|akira|cl0p|clop|qilin|black ?basta|rhysida|medusa|play ransomware|scattered spider|shinyhunters|8base|ransomhub|interlock|safepay|everest|dragonforce)\b|\bdouble extortion\b",
-    "Data breach / leak": r"\bdata breach(?:es)?\b|\bbreach(?:ed)?\b|\b(?:data|records|database|files|documents|emails|source code)\b.{0,40}\b(?:leak(?:ed)?|exposed|stolen|dumped|published|for sale)\b|\b(?:leak(?:ed)?|exposed|stolen|dumped)\b.{0,40}\b(?:data|records|database|files|documents|emails|source code|information)\b|\bdata leak\b",
+    "Data breach / leak": r"\bdata breach(?:es)?\b|\bdata[- ]theft\b|\bbreach(?:ed)?\b|\b(?:data|records|database|files|documents|emails|source code)\b.{0,40}\b(?:leak(?:ed)?|exposed|stolen|dumped|published|for sale)\b|\b(?:leak(?:ed)?|exposed|stolen|dumped)\b.{0,40}\b(?:data|records|database|files|documents|emails|source code|information)\b|\bdata leak\b",
     "Cyber espionage / APT": r"\bespionage\b|\bapt ?\d+\b|\bstate[- ](?:sponsored|backed|linked)\b|\bnation[- ]state\b|\b(?:lazarus|kimsuky|andariel|volt typhoon|salt typhoon|silk typhoon|flax typhoon|fancy bear|cozy bear|sandworm|turla|apt28|apt29|apt41|muddywater|charming kitten|oilrig|gamaredon|unc\d+|storm-\d+)\b|\b(?:chinese|russian|north korean|iranian|state) (?:hackers|spies|hacking group|threat actors?)\b|\bspy(?:ing)? campaign\b",
     "Phishing / social engineering": r"\bphishing\b|\bsmishing\b|\bvishing\b|\bspear-?phishing\b|\bsocial engineering\b|\bbusiness email compromise\b|\bbec scam\b|\bfake (?:login|captcha|recruiter|job|update|support)\b|\bclickfix\b|\bimpersonat\w+\b",
     "DDoS": r"\bddos\b|\bdenial[- ]of[- ]service\b|\bterabits? per second\b|\btbps\b",
@@ -22,13 +22,14 @@ CATEGORIES: dict[str, str] = {
     "Zero-day exploitation": r"\b(?:zero[- ]?day|0[- ]?day)s?\b",
     "RCE exploitation": r"\bremote code execution\b|\brce\b",
     "Malware / botnet": r"\bmalware\b|\bbotnet\b|\btrojan\b|\binfostealers?\b|\bstealer\b|\bbackdoor\b|\bspyware\b|\bwiper\b|\brootkit\b|\bloader\b|\bremote access trojan\b|\brat\b|\bcryptominer\b|\bworm\b",
-    "Credential theft / account compromise": r"\bcredential (?:stuffing|theft|harvesting)\b|\baccount takeover\b|\bstolen (?:\w+ )?(?:credentials|passwords|cookies|tokens|sessions?|logins?)\b|\b(?:accounts?|passwords?|credentials|tokens|api keys|session cookies)\b.{0,40}\b(?:hijacked|compromised|stolen|leaked|taken over)\b|\bhijacked\b|\bpassword spray(?:ing)?\b|\bsim[- ]swap\w*\b|\b(?:access(?:ed)?|broke into|took over|break into|hijack(?:ed)?)\b.{0,30}\baccounts?\b",
-    "Cyberattack on organisation": r"\bcyber-?attacks?\b|\b(?:was|were|been|got|gets) hacked\b|\bhackers? (?:\w+ )?(?:breach|hit|target|stole|steal|attack|compromis|infiltrat|used|access|gain|broke|penetrat)\w*|\bsecurity incident\b|\bnetwork intrusion\b|\bcyber incident\b",
+    "Credential theft / account compromise": r"\bcredential (?:stuffing|theft|harvesting)\b|\baccount takeover\b|\bstolen (?:\w+ )?(?:credentials|passwords|cookies|tokens|sessions?|logins?)\b|\b(?:accounts?|passwords?|credentials|tokens|api keys|session cookies)\b.{0,40}\b(?:hijacked|compromised|stolen|leaked|taken over)\b|\bhijacked\b|\bpassword spray(?:ing)?\b|\bsim[- ]swap\w*\b|\b(?:access(?:ed|ing)?|broke into|took over|break into|hijack\w*|compromis\w*)\b.{0,30}\baccounts?\b",
+    "Crypto theft": r"\bcrypto(?:currency)? (?:theft|heist|hack|losses|stolen)\b|\b(?:heist|drainer)\b|\bwallets? (?:were |was )?(?:drained|compromised|hacked|emptied)\b|\b(?:drained|stole|stolen) \$?[\d.,]+ ?(?:m|million|b|billion|k)?\b.{0,25}\b(?:crypto|bitcoin|ether|eth|usdt|tokens)\b",
+    "Cyberattack on organisation": r"\bcyber[- ]?attacks?\b|\b(?:was|were|been|got|gets) hacked\b|\bhackers? (?:\w+ )?(?:breach|hit|target|stole|steal|attack|compromis|infiltrat|used|access|gain|broke|penetrat)\w*|\bsecurity incident\b|\bnetwork intrusion\b|\bcyber incident\b",
     "Attack on critical infrastructure / government": r"\bcritical infrastructure\b|\b(?:power grid|water (?:utility|utilities|system|treatment)|pipeline|airport|airline|port|railway|hospital|hospitals|ministry|government|municipal|city of|county|parliament|military|defen[cs]e (?:ministry|contractor)|electric|energy (?:company|firm|sector)|telecom|911)\b.{0,60}\b(?:attack|hack|breach|cyber|ransomware|outage|disrupt)\w*",
 }
 
 EVIDENCE = re.compile(
-    r"\b(?:cyber-?attacks?|attack(?:ed|s|ers?)?|hack(?:ed|ers?|ing)?|breach(?:ed|es)?|compromis(?:e|ed|es|ing)|steal|stole|stolen|theft|"
+    r"\b(?:cyber[- ]?attacks?|attack(?:ed|s|ers?)?|hack(?:ed|ers?|ing)?|breach(?:ed|es)?|compromis(?:e|ed|es|ing)|steal|stole|stolen|theft|"
     r"leak(?:ed|s)?|exposed|exploit(?:ed|s|ing|ation)? in the wild|actively exploited|exploited|exploiting|in the wild|"
     r"encrypt(?:ed|ing)|ransom|extort(?:ion|ed|ing)?|infect(?:ed|ions?|ing)|targets?|targeted|targeting|campaign|intrusion|"
     r"hijack(?:ed|ing)?|disrupt(?:ed|ion|s)?|knocked offline|outage|taken offline|shut down|impersonat\w+|spoofed|"
