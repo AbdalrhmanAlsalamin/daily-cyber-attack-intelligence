@@ -1,5 +1,79 @@
 {
  "incidents": {
+  "INC-1c6cbfbb82e7": {
+   "id": "INC-1c6cbfbb82e7",
+   "fingerprint": "1c6cbfbb82e7",
+   "title": "Lunex Stealer Targets European Hospitality Firms With Fake Google Translate Extension",
+   "titles": [
+    "Lunex Stealer Targets European Hospitality Firms With Fake Google Translate Extension"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/12/lunex-stealer-targets-european.html"
+   ],
+   "categories": [
+    "Malware / botnet",
+    "Phishing / social engineering"
+   ],
+   "first_reported": "2026-12-04T05:39:38+00:00",
+   "report_dates": [
+    "2026-12-04"
+   ],
+   "story_ids": [
+    "91ce0a264489"
+   ],
+   "updates": 0,
+   "last_reported": "2026-12-04T05:39:38+00:00"
+  },
+  "INC-1d4155aa684a": {
+   "id": "INC-1d4155aa684a",
+   "fingerprint": "1d4155aa684a",
+   "title": "Autonomous AI Hacker Targets Perplexity, Reportedly Breaches Two Other Companies",
+   "titles": [
+    "Autonomous AI Hacker Targets Perplexity, Reportedly Breaches Two Other Companies"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/12/perplexity-uncovers-autonomous-ai.html"
+   ],
+   "categories": [
+    "Cyberattack on organisation",
+    "Data breach / leak"
+   ],
+   "first_reported": "2026-12-04T05:39:38+00:00",
+   "report_dates": [
+    "2026-12-04"
+   ],
+   "story_ids": [
+    "b504084c2aeb"
+   ],
+   "updates": 0,
+   "last_reported": "2026-12-04T05:39:38+00:00"
+  },
+  "INC-25c9050b5e7d": {
+   "id": "INC-25c9050b5e7d",
+   "fingerprint": "25c9050b5e7d",
+   "title": "8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware",
+   "titles": [
+    "8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html"
+   ],
+   "categories": [
+    "Supply chain attack",
+    "Malware / botnet",
+    "Credential theft / account compromise",
+    "Crypto theft"
+   ],
+   "first_reported": "2026-12-04T05:39:38+00:00",
+   "report_dates": [
+    "2026-12-04"
+   ],
+   "story_ids": [
+    "a6e8cbd7c6ce"
+   ],
+   "updates": 0,
+   "last_reported": "2026-12-04T05:39:38+00:00"
+  },
   "INC-2c73e7166e65": {
    "id": "INC-2c73e7166e65",
    "fingerprint": "2c73e7166e65",
@@ -25,6 +99,106 @@
    ],
    "updates": 0,
    "last_reported": "2026-11-30T13:04:31+00:00"
+  },
+  "INC-73bb312dcb41": {
+   "id": "INC-73bb312dcb41",
+   "fingerprint": "73bb312dcb41",
+   "title": "Fake MCP Servers on GitHub Target Claude and Cursor Users with Crypto-Stealing Malware",
+   "titles": [
+    "Fake MCP Servers on GitHub Target Claude and Cursor Users with Crypto-Stealing Malware"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html"
+   ],
+   "categories": [
+    "Malware / botnet",
+    "Credential theft / account compromise",
+    "Crypto theft"
+   ],
+   "first_reported": "2026-12-04T05:39:38+00:00",
+   "report_dates": [
+    "2026-12-04"
+   ],
+   "story_ids": [
+    "e1d559ef09a5"
+   ],
+   "updates": 0,
+   "last_reported": "2026-12-04T05:39:38+00:00"
+  },
+  "INC-966fb84cd161": {
+   "id": "INC-966fb84cd161",
+   "fingerprint": "966fb84cd161",
+   "title": "Iran-Linked Hackers Escalate Campaign Targeting U.S. and U.K. Water and Energy Systems",
+   "titles": [
+    "Iran-Linked Hackers Escalate Campaign Targeting U.S. and U.K. Water and Energy Systems"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/12/iran-linked-hackers-escalate-campaign.html"
+   ],
+   "categories": [
+    "Cyber espionage / APT",
+    "Malware / botnet",
+    "Attack on critical infrastructure / government"
+   ],
+   "first_reported": "2026-12-04T05:39:38+00:00",
+   "report_dates": [
+    "2026-12-04"
+   ],
+   "story_ids": [
+    "7713251e8a62"
+   ],
+   "updates": 0,
+   "last_reported": "2026-12-04T05:39:38+00:00"
+  },
+  "INC-c463abf84e28": {
+   "id": "INC-c463abf84e28",
+   "fingerprint": "c463abf84e28",
+   "title": "Hackers Target Acronis Backup Plugin for cPanel and WHM in Active Exploitation Campaign",
+   "titles": [
+    "Hackers Target Acronis Backup Plugin for cPanel and WHM in Active Exploitation Campaign"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/12/hackers-target-acronis-backup-plugin.html"
+   ],
+   "categories": [
+    "Cyberattack on organisation"
+   ],
+   "first_reported": "2026-12-04T05:39:38+00:00",
+   "report_dates": [
+    "2026-12-04"
+   ],
+   "story_ids": [
+    "00eb51171ea8"
+   ],
+   "updates": 0,
+   "last_reported": "2026-12-04T05:39:38+00:00"
+  },
+  "INC-c91aeea38197": {
+   "id": "INC-c91aeea38197",
+   "fingerprint": "c91aeea38197",
+   "title": "ThreatsDay: AI Attacks Hit 100+ Firms, GPU Root Exploit, Hackers Hack Hackers + 17 More Stories",
+   "titles": [
+    "ThreatsDay: AI Attacks Hit 100+ Firms, GPU Root Exploit, Hackers Hack Hackers + 17 More Stories"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/12/threatsday-ai-attacks-hit-100-firms-gpu.html"
+   ],
+   "categories": [
+    "Data breach / leak",
+    "Phishing / social engineering",
+    "RCE exploitation",
+    "Malware / botnet",
+    "Credential theft / account compromise"
+   ],
+   "first_reported": "2026-12-04T05:39:38+00:00",
+   "report_dates": [
+    "2026-12-04"
+   ],
+   "story_ids": [
+    "8ec3d30069e3"
+   ],
+   "updates": 0,
+   "last_reported": "2026-12-04T05:39:38+00:00"
   },
   "INC-cfd4c69d5ea9": {
    "id": "INC-cfd4c69d5ea9",
@@ -52,10 +226,42 @@
    ],
    "updates": 0,
    "last_reported": "2026-11-30T13:04:31+00:00"
+  },
+  "INC-f2b5efe39176": {
+   "id": "INC-f2b5efe39176",
+   "fingerprint": "f2b5efe39176",
+   "title": "Patches Take Weeks, Here's What to Do Until Then",
+   "titles": [
+    "Patches Take Weeks, Here's What to Do Until Then"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/12/patches-take-weeks-heres-what-to-do.html"
+   ],
+   "categories": [
+    "Data breach / leak",
+    "Exploited vulnerability"
+   ],
+   "first_reported": "2026-12-04T05:39:38+00:00",
+   "report_dates": [
+    "2026-12-04"
+   ],
+   "story_ids": [
+    "ce0c4fb6008b"
+   ],
+   "updates": 0,
+   "last_reported": "2026-12-04T05:39:38+00:00"
   }
  },
  "stories": {
+  "00eb51171ea8": "INC-c463abf84e28",
   "53c93a9854fb": "INC-2c73e7166e65",
+  "7713251e8a62": "INC-966fb84cd161",
+  "8ec3d30069e3": "INC-c91aeea38197",
+  "91ce0a264489": "INC-1c6cbfbb82e7",
+  "a6e8cbd7c6ce": "INC-25c9050b5e7d",
+  "b504084c2aeb": "INC-1d4155aa684a",
+  "ce0c4fb6008b": "INC-f2b5efe39176",
+  "e1d559ef09a5": "INC-73bb312dcb41",
   "f4a18e057393": "INC-cfd4c69d5ea9"
  }
 }
