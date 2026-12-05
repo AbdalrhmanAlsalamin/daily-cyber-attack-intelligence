@@ -2,14 +2,24 @@
 
 Attacks reported by [The Hacker News](https://thehackernews.com/).
 
-2 daily report(s) · 10 attacks. Click a month, then a day, to list its attacks; click an attack to open its summary.
+3 daily report(s) · 12 attacks. Click a month, then a day, to list its attacks; click an attack to open its summary.
 
 <details open>
-<summary><b>December 2026</b> — 1 report(s) · 8 attacks</summary>
+<summary><b>December 2026</b> — 2 report(s) · 10 attacks</summary>
 
 [Month overview](2026/12-December/README.md)
 
 <details open>
+<summary>📅 <b>2026-12-05</b> — 2 attacks</summary>
+
+1. [U.K. to Ban Hospitals, Schools, and Critical Infrastructure From Paying Ransomware Gangs](2026/12-December/2026-12-05.md#inc-69a5c453802a) <sub>Reported · Ransomware</sub>
+2. [GitHub Commit History Exposes 80,409 Espionage Commands From Chinese-Speaking Hackers](2026/12-December/2026-12-05.md#inc-6d2fbba90dae) <sub>Reported · Cyber espionage / APT</sub>
+
+[Open the full report](2026/12-December/2026-12-05.md) · [CSV](2026/12-December/2026-12-05.csv)
+
+</details>
+
+<details>
 <summary>📅 <b>2026-12-04</b> — 8 attacks</summary>
 
 1. [Iran-Linked Hackers Escalate Campaign Targeting U.S. and U.K. Water and Energy Systems](2026/12-December/2026-12-04.md#inc-966fb84cd161) <sub>Reported · Cyber espionage / APT</sub>

@@ -2,23 +2,34 @@
 
 [⬅ All reports](../../README.md)
 
-Collected from this month's daily reports: **1 report(s)**, **8 attacks**.
+Collected from this month's daily reports: **2 report(s)**, **10 attacks**.
 
 | Attack type | Attacks |
 |---|---|
-| Malware / botnet | 5 |
+| Malware / botnet | 6 |
+| Cyberattack on organisation | 4 |
 | Data breach / leak | 3 |
 | Credential theft / account compromise | 3 |
-| Cyberattack on organisation | 2 |
+| Cyber espionage / APT | 2 |
+| Attack on critical infrastructure / government | 2 |
 | Phishing / social engineering | 2 |
 | Crypto theft | 2 |
-| Cyber espionage / APT | 1 |
-| Attack on critical infrastructure / government | 1 |
 | Exploited vulnerability | 1 |
 | Supply chain attack | 1 |
 | RCE exploitation | 1 |
+| Ransomware | 1 |
 
 <details open>
+<summary>📅 <b>2026-12-05</b> — 2 attacks</summary>
+
+1. [U.K. to Ban Hospitals, Schools, and Critical Infrastructure From Paying Ransomware Gangs](2026-12-05.md#inc-69a5c453802a) <sub>Reported · Ransomware</sub>
+2. [GitHub Commit History Exposes 80,409 Espionage Commands From Chinese-Speaking Hackers](2026-12-05.md#inc-6d2fbba90dae) <sub>Reported · Cyber espionage / APT</sub>
+
+[Open the full report](2026-12-05.md) · [CSV](2026-12-05.csv)
+
+</details>
+
+<details>
 <summary>📅 <b>2026-12-04</b> — 8 attacks</summary>
 
 1. [Iran-Linked Hackers Escalate Campaign Targeting U.S. and U.K. Water and Energy Systems](2026-12-04.md#inc-966fb84cd161) <sub>Reported · Cyber espionage / APT</sub>

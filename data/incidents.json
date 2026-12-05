@@ -100,6 +100,56 @@
    "updates": 0,
    "last_reported": "2026-11-30T13:04:31+00:00"
   },
+  "INC-69a5c453802a": {
+   "id": "INC-69a5c453802a",
+   "fingerprint": "69a5c453802a",
+   "title": "U.K. to Ban Hospitals, Schools, and Critical Infrastructure From Paying Ransomware Gangs",
+   "titles": [
+    "U.K. to Ban Hospitals, Schools, and Critical Infrastructure From Paying Ransomware Gangs"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/12/uk-to-ban-hospitals-schools-and.html"
+   ],
+   "categories": [
+    "Ransomware",
+    "Attack on critical infrastructure / government",
+    "Cyberattack on organisation"
+   ],
+   "first_reported": "2026-12-05T13:55:28+00:00",
+   "report_dates": [
+    "2026-12-05"
+   ],
+   "story_ids": [
+    "f826bc33c8c8"
+   ],
+   "updates": 0,
+   "last_reported": "2026-12-05T13:55:28+00:00"
+  },
+  "INC-6d2fbba90dae": {
+   "id": "INC-6d2fbba90dae",
+   "fingerprint": "6d2fbba90dae",
+   "title": "GitHub Commit History Exposes 80,409 Espionage Commands From Chinese-Speaking Hackers",
+   "titles": [
+    "GitHub Commit History Exposes 80,409 Espionage Commands From Chinese-Speaking Hackers"
+   ],
+   "urls": [
+    "https://thehackernews.com/2026/12/github-commit-history-exposes-80409.html"
+   ],
+   "categories": [
+    "Cyber espionage / APT",
+    "Malware / botnet",
+    "Cyberattack on organisation"
+   ],
+   "first_reported": "2026-12-05T13:55:28+00:00",
+   "report_dates": [
+    "2026-12-05"
+   ],
+   "story_ids": [
+    "ee7a72690946"
+   ],
+   "updates": 0,
+   "last_reported": "2026-12-05T13:55:28+00:00"
+  },
   "INC-73bb312dcb41": {
    "id": "INC-73bb312dcb41",
    "fingerprint": "73bb312dcb41",
@@ -255,6 +305,7 @@
  "stories": {
   "00eb51171ea8": "INC-c463abf84e28",
   "53c93a9854fb": "INC-2c73e7166e65",
+  "7609e1ac9654": "INC-c463abf84e28",
   "7713251e8a62": "INC-966fb84cd161",
   "8ec3d30069e3": "INC-c91aeea38197",
   "91ce0a264489": "INC-1c6cbfbb82e7",
@@ -262,6 +313,8 @@
   "b504084c2aeb": "INC-1d4155aa684a",
   "ce0c4fb6008b": "INC-f2b5efe39176",
   "e1d559ef09a5": "INC-73bb312dcb41",
-  "f4a18e057393": "INC-cfd4c69d5ea9"
+  "ee7a72690946": "INC-6d2fbba90dae",
+  "f4a18e057393": "INC-cfd4c69d5ea9",
+  "f826bc33c8c8": "INC-69a5c453802a"
  }
 }
